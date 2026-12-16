@@ -1,22 +1,21 @@
 package com.unicornsonlsd.finamp
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
-import android.widget.RemoteViews
-import androidx.media.MediaBrowserServiceCompat
-import android.content.Intent
-import android.app.PendingIntent
-import androidx.media.session.MediaControllerCompat
-import androidx.media.session.MediaMetadataCompat
-import androidx.media.session.PlaybackStateCompat
-import android.content.ComponentName as AndroidComponentName
 import android.util.Log
+import android.widget.RemoteViews
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import com.ryanheise.audioservice.AudioService
 
 /**
@@ -26,7 +25,7 @@ import com.ryanheise.audioservice.AudioService
 class FinampWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val TAG = "FinampWidget"
-        private var browser: androidx.media.MediaBrowserCompat? = null
+        private var browser: MediaBrowserCompat? = null
         private var controller: MediaControllerCompat? = null
 
         fun connect(context: Context) {
@@ -37,10 +36,10 @@ class FinampWidgetProvider : AppWidgetProvider() {
             if (browser != null) return
 
             val appContext = context.applicationContext
-            browser = androidx.media.MediaBrowserCompat(
+            browser = MediaBrowserCompat(
                 appContext,
-                AndroidComponentName(appContext, AudioService::class.java),
-                object : androidx.media.MediaBrowserCompat.ConnectionCallback() {
+                ComponentName(appContext, AudioService::class.java),
+                object : MediaBrowserCompat.ConnectionCallback() {
                     override fun onConnected() {
                         try {
                             val connectedBrowser = browser ?: return
@@ -96,9 +95,8 @@ class FinampWidgetProvider : AppWidgetProvider() {
             val expanded = minWidth >= 250
             val layout = if (expanded) R.layout.widget_finamp_expanded else R.layout.widget_finamp_compact
             val views = RemoteViews(context.packageName, layout)
-            val mediaController = controller
-            val metadata = mediaController?.metadata
-            val state = mediaController?.playbackState
+            val metadata = controller?.metadata
+            val state = controller?.playbackState
 
             views.setTextViewText(
                 R.id.widget_title,
@@ -115,7 +113,12 @@ class FinampWidgetProvider : AppWidgetProvider() {
                 position += (SystemClock.elapsedRealtime() - state.lastPositionUpdateTime).coerceAtLeast(0L)
             }
             if (duration > 0L) {
-                views.setProgressBar(R.id.widget_progress, duration.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), position.coerceAtMost(duration).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), false)
+                views.setProgressBar(
+                    R.id.widget_progress,
+                    duration.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                    position.coerceAtMost(duration).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                    false
+                )
             } else {
                 views.setProgressBar(R.id.widget_progress, 100, 0, false)
             }
@@ -168,8 +171,9 @@ class FinampWidgetProvider : AppWidgetProvider() {
                 val uriText = metadata.getString(MediaMetadataCompat.METADATA_KEY_ART_URI)
                     ?: metadata.getString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI)
                     ?: return null
-                val uri = Uri.parse(uriText)
-                context.contentResolver.openInputStream(uri)?.use { return BitmapFactory.decodeStream(it) }
+                context.contentResolver.openInputStream(Uri.parse(uriText))?.use {
+                    return BitmapFactory.decodeStream(it)
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "Could not load current album artwork", e)
             }
@@ -179,7 +183,6 @@ class FinampWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         connect(context)
-        appWidgetIds.forEach { updateAll(context) }
     }
 
     override fun onAppWidgetOptionsChanged(
