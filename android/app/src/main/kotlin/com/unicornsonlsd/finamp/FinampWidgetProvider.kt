@@ -144,7 +144,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
             setAction(context, views, R.id.widget_next, FinampWidgetActionReceiver.ACTION_NEXT, 3)
 
             if (expanded) {
-                val shuffleOn = state?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
+                val shuffleOn = controller?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
                 views.setImageViewResource(
                     R.id.widget_shuffle,
                     if (shuffleOn) R.drawable.baseline_shuffle_on_24 else R.drawable.baseline_shuffle_24
@@ -154,7 +154,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
                     "setColorFilter",
                     if (shuffleOn) Color.WHITE else Color.GRAY
                 )
-                val repeatMode = state?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
+                val repeatMode = controller?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
                 views.setImageViewResource(
                     R.id.widget_repeat,
                     if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) R.drawable.widget_repeat_one
