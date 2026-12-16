@@ -15,6 +15,9 @@ class FinampWidgetActionReceiver : BroadcastReceiver() {
         const val ACTION_PLAY_PAUSE = "com.unicornsonlsd.finamp.widget.PLAY_PAUSE"
         const val ACTION_PREVIOUS = "com.unicornsonlsd.finamp.widget.PREVIOUS"
         const val ACTION_NEXT = "com.unicornsonlsd.finamp.widget.NEXT"
+        const val ACTION_SHUFFLE = "com.unicornsonlsd.finamp.widget.SHUFFLE"
+        const val ACTION_REPEAT = "com.unicornsonlsd.finamp.widget.REPEAT"
+        const val ACTION_FAVORITE = "com.unicornsonlsd.finamp.widget.FAVORITE"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -26,16 +29,28 @@ class FinampWidgetActionReceiver : BroadcastReceiver() {
             override fun onConnected() {
                 try {
                     val controller = MediaControllerCompat(appContext, browser.sessionToken)
+                    val controls = controller.transportControls
                     when (intent.action) {
                         ACTION_PLAY_PAUSE -> {
                             if (controller.playbackState?.state == PlaybackStateCompat.STATE_PLAYING) {
-                                controller.transportControls.pause()
+                                controls.pause()
                             } else {
-                                controller.transportControls.play()
+                                controls.play()
                             }
                         }
-                        ACTION_PREVIOUS -> controller.transportControls.skipToPrevious()
-                        ACTION_NEXT -> controller.transportControls.skipToNext()
+                        ACTION_PREVIOUS -> controls.skipToPrevious()
+                        ACTION_NEXT -> controls.skipToNext()
+                        ACTION_SHUFFLE -> controls.sendCustomAction("shuffle", null)
+                        ACTION_FAVORITE -> controls.sendCustomAction("toggleFavorite", null)
+                        ACTION_REPEAT -> {
+                            val current = controller.playbackState?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
+                            val next = when (current) {
+                                PlaybackStateCompat.REPEAT_MODE_NONE -> PlaybackStateCompat.REPEAT_MODE_ALL
+                                PlaybackStateCompat.REPEAT_MODE_ALL -> PlaybackStateCompat.REPEAT_MODE_ONE
+                                else -> PlaybackStateCompat.REPEAT_MODE_NONE
+                            }
+                            controls.setRepeatMode(next)
+                        }
                     }
                 } catch (_: Exception) {
                     // The widget remains usable even if the playback service is unavailable.
