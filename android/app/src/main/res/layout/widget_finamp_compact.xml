@@ -9,8 +9,8 @@
 
     <ImageView
         android:id="@+id/widget_artwork"
-        android:layout_width="76dp"
-        android:layout_height="76dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:scaleType="centerCrop"
         android:contentDescription="@string/finamp_widget_artwork" />
 
