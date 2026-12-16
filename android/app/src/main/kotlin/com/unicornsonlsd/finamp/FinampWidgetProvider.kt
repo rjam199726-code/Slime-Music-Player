@@ -178,7 +178,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
             if (art != null) {
                 views.setImageViewBitmap(R.id.widget_artwork, art)
             } else {
-                views.setImageViewResource(R.id.widget_artwork, R.drawable.finamp_slime_icon)
+                views.setImageViewResource(R.id.widget_artwork, R.mipmap.ic_launcher)
             }
 
             val shuffleOn = controller?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
