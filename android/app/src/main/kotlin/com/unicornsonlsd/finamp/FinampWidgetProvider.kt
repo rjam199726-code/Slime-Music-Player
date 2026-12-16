@@ -141,6 +141,28 @@ class FinampWidgetProvider : AppWidgetProvider() {
             setAction(context, views, R.id.widget_play_pause, FinampWidgetActionReceiver.ACTION_PLAY_PAUSE, 2)
             setAction(context, views, R.id.widget_next, FinampWidgetActionReceiver.ACTION_NEXT, 3)
 
+            if (expanded) {
+                val shuffleOn = state?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
+                views.setImageViewResource(
+                    R.id.widget_shuffle,
+                    if (shuffleOn) R.drawable.baseline_shuffle_on_24 else R.drawable.baseline_shuffle_24
+                )
+                val repeatMode = state?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
+                views.setImageViewResource(
+                    R.id.widget_repeat,
+                    if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) R.drawable.widget_repeat_one
+                    else R.drawable.widget_repeat
+                )
+                val favoriteAction = state?.customActions?.firstOrNull { it.action == "toggleFavorite" }
+                views.setImageViewResource(
+                    R.id.widget_favorite,
+                    favoriteAction?.icon ?: R.drawable.baseline_heart_24
+                )
+                setAction(context, views, R.id.widget_shuffle, FinampWidgetActionReceiver.ACTION_SHUFFLE, 5)
+                setAction(context, views, R.id.widget_repeat, FinampWidgetActionReceiver.ACTION_REPEAT, 6)
+                setAction(context, views, R.id.widget_favorite, FinampWidgetActionReceiver.ACTION_FAVORITE, 7)
+            }
+
             val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launchIntent != null) {
                 val launch = PendingIntent.getActivity(
