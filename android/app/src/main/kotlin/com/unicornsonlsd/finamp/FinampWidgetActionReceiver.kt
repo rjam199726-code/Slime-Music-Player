@@ -4,9 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import androidx.media.MediaBrowserCompat
-import androidx.media.session.MediaControllerCompat
-import androidx.media.session.PlaybackStateCompat
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import com.ryanheise.audioservice.AudioService
 
 /** Routes widget taps to Finamp's existing media session. */
@@ -20,32 +20,46 @@ class FinampWidgetActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pendingResult = goAsync()
         val appContext = context.applicationContext
-        val browser = MediaBrowserCompat(
-            appContext,
-            ComponentName(appContext, AudioService::class.java),
-            object : MediaBrowserCompat.ConnectionCallback() {
-                override fun onConnected() {
-                    try {
-                        val controller = MediaControllerCompat(appContext, browserRef ?: return)
-                    } catch (_: Exception) {
-                        pendingResult.finish()
-                    }
-                }
+        lateinit var browser: MediaBrowserCompat
 
-                override fun onConnectionFailed() {
+        val callback = object : MediaBrowserCompat.ConnectionCallback() {
+            override fun onConnected() {
+                try {
+                    val controller = MediaControllerCompat(appContext, browser.sessionToken)
+                    when (intent.action) {
+                        ACTION_PLAY_PAUSE -> {
+                            if (controller.playbackState?.state == PlaybackStateCompat.STATE_PLAYING) {
+                                controller.transportControls.pause()
+                            } else {
+                                controller.transportControls.play()
+                            }
+                        }
+                        ACTION_PREVIOUS -> controller.transportControls.skipToPrevious()
+                        ACTION_NEXT -> controller.transportControls.skipToNext()
+                    }
+                } catch (_: Exception) {
+                    // The widget remains usable even if the playback service is unavailable.
+                } finally {
+                    browser.disconnect()
                     pendingResult.finish()
                 }
-            },
+            }
+
+            override fun onConnectionFailed() {
+                pendingResult.finish()
+            }
+        }
+
+        browser = MediaBrowserCompat(
+            appContext,
+            ComponentName(appContext, AudioService::class.java),
+            callback,
             null
         )
-        // Keep the browser alive until the connection callback has dispatched the command.
-        browserRef = browser
-        browser.connect()
-        actionIntent = intent
-        resultRef = pendingResult
+        try {
+            browser.connect()
+        } catch (_: Exception) {
+            pendingResult.finish()
+        }
     }
-
-    private var browserRef: MediaBrowserCompat? = null
-    private var actionIntent: Intent? = null
-    private var resultRef: BroadcastReceiver.PendingResult? = null
 }
