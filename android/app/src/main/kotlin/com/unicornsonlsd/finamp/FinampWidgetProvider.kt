@@ -10,6 +10,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.widget.RemoteViews
@@ -20,57 +22,92 @@ import android.support.v4.media.session.PlaybackStateCompat
 import com.ryanheise.audioservice.AudioService
 
 /**
- * Home-screen player widget backed by Finamp's existing AudioService media session.
- * The widget does not create or own a second player.
+ * 4x1 home-screen player widget backed by Finamp's existing AudioService session.
+ * A lightweight one-second refresh keeps the progress indicator moving while playing.
  */
 class FinampWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val TAG = "FinampWidget"
         private var browser: MediaBrowserCompat? = null
         private var controller: MediaControllerCompat? = null
+        private var appContext: Context? = null
+        private val progressHandler = Handler(Looper.getMainLooper())
+
+        private val progressUpdater = object : Runnable {
+            override fun run() {
+                val context = appContext ?: return
+                updateAll(context)
+                if (controller?.playbackState?.state == PlaybackStateCompat.STATE_PLAYING) {
+                    progressHandler.postDelayed(this, 1000L)
+                }
+            }
+        }
+
+        private fun updateProgressSchedule() {
+            progressHandler.removeCallbacks(progressUpdater)
+            if (controller?.playbackState?.state == PlaybackStateCompat.STATE_PLAYING) {
+                progressHandler.postDelayed(progressUpdater, 1000L)
+            }
+        }
 
         fun connect(context: Context) {
+            appContext = context.applicationContext
             if (browser?.isConnected == true) {
                 updateAll(context)
+                updateProgressSchedule()
                 return
             }
             if (browser != null) return
 
-            val appContext = context.applicationContext
+            val applicationContext = context.applicationContext
+            appContext = applicationContext
             browser = MediaBrowserCompat(
-                appContext,
-                ComponentName(appContext, AudioService::class.java),
+                applicationContext,
+                ComponentName(applicationContext, AudioService::class.java),
                 object : MediaBrowserCompat.ConnectionCallback() {
                     override fun onConnected() {
                         try {
                             val connectedBrowser = browser ?: return
-                            controller = MediaControllerCompat(appContext, connectedBrowser.sessionToken)
+                            controller = MediaControllerCompat(applicationContext, connectedBrowser.sessionToken)
                             controller?.registerCallback(object : MediaControllerCompat.Callback() {
                                 override fun onMetadataChanged(metadata: MediaMetadataCompat?) {
-                                    updateAll(appContext)
+                                    updateAll(applicationContext)
                                 }
 
                                 override fun onPlaybackStateChanged(state: PlaybackStateCompat?) {
-                                    updateAll(appContext)
+                                    updateAll(applicationContext)
+                                    updateProgressSchedule()
+                                }
+
+                                override fun onShuffleModeChanged(shuffleMode: Int) {
+                                    updateAll(applicationContext)
+                                }
+
+                                override fun onRepeatModeChanged(repeatMode: Int) {
+                                    updateAll(applicationContext)
                                 }
 
                                 override fun onSessionDestroyed() {
+                                    progressHandler.removeCallbacks(progressUpdater)
                                     controller = null
-                                    updateAll(appContext)
+                                    updateAll(applicationContext)
                                 }
                             })
-                            updateAll(appContext)
+                            updateAll(applicationContext)
+                            updateProgressSchedule()
                         } catch (e: Exception) {
                             Log.e(TAG, "Unable to attach to Finamp media session", e)
                         }
                     }
 
                     override fun onConnectionSuspended() {
+                        progressHandler.removeCallbacks(progressUpdater)
                         controller = null
                         browser = null
                     }
 
                     override fun onConnectionFailed() {
+                        progressHandler.removeCallbacks(progressUpdater)
                         controller = null
                         browser = null
                     }
@@ -92,11 +129,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
         }
 
         private fun updateOne(context: Context, manager: AppWidgetManager, widgetId: Int) {
-            val options = manager.getAppWidgetOptions(widgetId)
-            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            val expanded = minWidth >= 250
-            val layout = if (expanded) R.layout.widget_finamp_expanded else R.layout.widget_finamp_compact
-            val views = RemoteViews(context.packageName, layout)
+            val views = RemoteViews(context.packageName, R.layout.widget_finamp_compact)
             val metadata = controller?.metadata
             val state = controller?.playbackState
 
@@ -139,44 +172,40 @@ class FinampWidgetProvider : AppWidgetProvider() {
                 views.setImageViewResource(R.id.widget_artwork, R.mipmap.ic_launcher)
             }
 
+            val shuffleOn = controller?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
+            views.setImageViewResource(
+                R.id.widget_shuffle,
+                if (shuffleOn) R.drawable.baseline_shuffle_on_24 else R.drawable.baseline_shuffle_24
+            )
+            views.setInt(R.id.widget_shuffle, "setColorFilter", if (shuffleOn) Color.WHITE else Color.GRAY)
+
+            val repeatMode = controller?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
+            views.setImageViewResource(
+                R.id.widget_repeat,
+                if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) R.drawable.widget_repeat_one
+                else R.drawable.widget_repeat
+            )
+            views.setInt(
+                R.id.widget_repeat,
+                "setColorFilter",
+                if (repeatMode == PlaybackStateCompat.REPEAT_MODE_NONE) Color.GRAY else Color.WHITE
+            )
+
+            val favoriteAction = state?.customActions?.firstOrNull { it.action == "toggleFavorite" }
+            val favoriteIcon = favoriteAction?.icon ?: R.drawable.baseline_heart_24
+            views.setImageViewResource(R.id.widget_favorite, favoriteIcon)
+            views.setInt(
+                R.id.widget_favorite,
+                "setColorFilter",
+                if (favoriteIcon == R.drawable.baseline_heart_filled_24) Color.rgb(255, 90, 120) else Color.WHITE
+            )
+
+            setAction(context, views, R.id.widget_shuffle, FinampWidgetActionReceiver.ACTION_SHUFFLE, 5)
             setAction(context, views, R.id.widget_previous, FinampWidgetActionReceiver.ACTION_PREVIOUS, 1)
             setAction(context, views, R.id.widget_play_pause, FinampWidgetActionReceiver.ACTION_PLAY_PAUSE, 2)
             setAction(context, views, R.id.widget_next, FinampWidgetActionReceiver.ACTION_NEXT, 3)
-
-            if (expanded) {
-                val shuffleOn = controller?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
-                views.setImageViewResource(
-                    R.id.widget_shuffle,
-                    if (shuffleOn) R.drawable.baseline_shuffle_on_24 else R.drawable.baseline_shuffle_24
-                )
-                views.setInt(
-                    R.id.widget_shuffle,
-                    "setColorFilter",
-                    if (shuffleOn) Color.WHITE else Color.GRAY
-                )
-                val repeatMode = controller?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
-                views.setImageViewResource(
-                    R.id.widget_repeat,
-                    if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) R.drawable.widget_repeat_one
-                    else R.drawable.widget_repeat
-                )
-                views.setInt(
-                    R.id.widget_repeat,
-                    "setColorFilter",
-                    if (repeatMode == PlaybackStateCompat.REPEAT_MODE_NONE) Color.GRAY else Color.WHITE
-                )
-                val favoriteAction = state?.customActions?.firstOrNull { it.action == "toggleFavorite" }
-                val favoriteIcon = favoriteAction?.icon ?: R.drawable.baseline_heart_24
-                views.setImageViewResource(R.id.widget_favorite, favoriteIcon)
-                views.setInt(
-                    R.id.widget_favorite,
-                    "setColorFilter",
-                    if (favoriteIcon == R.drawable.baseline_heart_filled_24) Color.rgb(255, 90, 120) else Color.WHITE
-                )
-                setAction(context, views, R.id.widget_shuffle, FinampWidgetActionReceiver.ACTION_SHUFFLE, 5)
-                setAction(context, views, R.id.widget_repeat, FinampWidgetActionReceiver.ACTION_REPEAT, 6)
-                setAction(context, views, R.id.widget_favorite, FinampWidgetActionReceiver.ACTION_FAVORITE, 7)
-            }
+            setAction(context, views, R.id.widget_repeat, FinampWidgetActionReceiver.ACTION_REPEAT, 6)
+            setAction(context, views, R.id.widget_favorite, FinampWidgetActionReceiver.ACTION_FAVORITE, 7)
 
             val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             if (launchIntent != null) {
