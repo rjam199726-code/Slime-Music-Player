@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
@@ -147,16 +148,29 @@ class FinampWidgetProvider : AppWidgetProvider() {
                     R.id.widget_shuffle,
                     if (shuffleOn) R.drawable.baseline_shuffle_on_24 else R.drawable.baseline_shuffle_24
                 )
+                views.setInt(
+                    R.id.widget_shuffle,
+                    "setColorFilter",
+                    if (shuffleOn) Color.WHITE else Color.GRAY
+                )
                 val repeatMode = state?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
                 views.setImageViewResource(
                     R.id.widget_repeat,
                     if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) R.drawable.widget_repeat_one
                     else R.drawable.widget_repeat
                 )
+                views.setInt(
+                    R.id.widget_repeat,
+                    "setColorFilter",
+                    if (repeatMode == PlaybackStateCompat.REPEAT_MODE_NONE) Color.GRAY else Color.WHITE
+                )
                 val favoriteAction = state?.customActions?.firstOrNull { it.action == "toggleFavorite" }
-                views.setImageViewResource(
+                val favoriteIcon = favoriteAction?.icon ?: R.drawable.baseline_heart_24
+                views.setImageViewResource(R.id.widget_favorite, favoriteIcon)
+                views.setInt(
                     R.id.widget_favorite,
-                    favoriteAction?.icon ?: R.drawable.baseline_heart_24
+                    "setColorFilter",
+                    if (favoriteIcon == R.drawable.baseline_heart_filled_24) Color.rgb(255, 90, 120) else Color.WHITE
                 )
                 setAction(context, views, R.id.widget_shuffle, FinampWidgetActionReceiver.ACTION_SHUFFLE, 5)
                 setAction(context, views, R.id.widget_repeat, FinampWidgetActionReceiver.ACTION_REPEAT, 6)
