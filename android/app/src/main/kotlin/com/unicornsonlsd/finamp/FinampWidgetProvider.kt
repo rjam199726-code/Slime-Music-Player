@@ -67,6 +67,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
 
                     override fun onConnectionSuspended() {
                         controller = null
+                        browser = null
                     }
 
                     override fun onConnectionFailed() {
