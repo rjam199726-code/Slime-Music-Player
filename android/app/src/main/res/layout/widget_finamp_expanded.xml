@@ -62,6 +62,16 @@
             android:orientation="horizontal">
 
             <ImageButton
+                android:id="@+id/widget_shuffle"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:src="@drawable/baseline_shuffle_24"
+                android:tint="#FFAAAAAA"
+                android:contentDescription="@string/finamp_widget_shuffle" />
+
+            <ImageButton
                 android:id="@+id/widget_previous"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -90,6 +100,26 @@
                 android:src="@android:drawable/ic_media_next"
                 android:tint="#FFFFFFFF"
                 android:contentDescription="@string/finamp_widget_next" />
+
+            <ImageButton
+                android:id="@+id/widget_repeat"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:src="@drawable/widget_repeat"
+                android:tint="#FFAAAAAA"
+                android:contentDescription="@string/finamp_widget_repeat" />
+
+            <ImageButton
+                android:id="@+id/widget_favorite"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:src="@drawable/baseline_heart_24"
+                android:tint="#FFFFFFFF"
+                android:contentDescription="@string/finamp_widget_favorite" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
