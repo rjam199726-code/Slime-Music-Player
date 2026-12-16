@@ -76,6 +76,15 @@
       </intent-filter>
     </service>
 
+    <receiver android:name=".FinampWidgetProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/finamp_widget_info" />
+    </receiver>
+
+    <receiver android:name=".FinampWidgetActionReceiver" android:exported="false" />
+
     <receiver android:name="com.ryanheise.audioservice.MediaButtonReceiver" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.MEDIA_BUTTON" android:exported="true"/>
