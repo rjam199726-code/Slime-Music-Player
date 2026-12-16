@@ -31,6 +31,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
         private var browser: MediaBrowserCompat? = null
         private var controller: MediaControllerCompat? = null
         private var appContext: Context? = null
+        private var repeatModeOverride: Int? = null
         private val progressHandler = Handler(Looper.getMainLooper())
 
         private val progressUpdater = object : Runnable {
@@ -84,6 +85,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
                                 }
 
                                 override fun onRepeatModeChanged(repeatMode: Int) {
+                                    repeatModeOverride = null
                                     updateAll(applicationContext)
                                 }
 
@@ -120,6 +122,13 @@ class FinampWidgetProvider : AppWidgetProvider() {
                 Log.e(TAG, "Unable to connect to Finamp AudioService", e)
                 browser = null
             }
+        }
+
+        fun currentRepeatMode(fallback: Int): Int = repeatModeOverride ?: fallback
+
+        fun setRepeatModeOptimistically(context: Context, mode: Int) {
+            repeatModeOverride = mode
+            updateAll(context.applicationContext)
         }
 
         fun updateAll(context: Context) {
@@ -169,7 +178,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
             if (art != null) {
                 views.setImageViewBitmap(R.id.widget_artwork, art)
             } else {
-                views.setImageViewResource(R.id.widget_artwork, R.mipmap.ic_launcher)
+                views.setImageViewResource(R.id.widget_artwork, R.drawable.finamp_slime_icon)
             }
 
             val shuffleOn = controller?.shuffleMode == PlaybackStateCompat.SHUFFLE_MODE_ALL
@@ -179,7 +188,7 @@ class FinampWidgetProvider : AppWidgetProvider() {
             )
             views.setInt(R.id.widget_shuffle, "setColorFilter", if (shuffleOn) Color.WHITE else Color.GRAY)
 
-            val repeatMode = controller?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
+            val repeatMode = repeatModeOverride ?: (controller?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE)
             views.setImageViewResource(
                 R.id.widget_repeat,
                 if (repeatMode == PlaybackStateCompat.REPEAT_MODE_ONE) R.drawable.widget_repeat_one
