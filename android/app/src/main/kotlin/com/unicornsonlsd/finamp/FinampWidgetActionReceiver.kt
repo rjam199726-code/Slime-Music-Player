@@ -43,7 +43,7 @@ class FinampWidgetActionReceiver : BroadcastReceiver() {
                         ACTION_SHUFFLE -> controls.sendCustomAction("shuffle", null)
                         ACTION_FAVORITE -> controls.sendCustomAction("toggleFavorite", null)
                         ACTION_REPEAT -> {
-                            val current = controller.playbackState?.repeatMode ?: PlaybackStateCompat.REPEAT_MODE_NONE
+                            val current = controller.repeatMode
                             val next = when (current) {
                                 PlaybackStateCompat.REPEAT_MODE_NONE -> PlaybackStateCompat.REPEAT_MODE_ALL
                                 PlaybackStateCompat.REPEAT_MODE_ALL -> PlaybackStateCompat.REPEAT_MODE_ONE
