@@ -44,7 +44,7 @@ class FinampWidget {
     _position = position;
     _savedAt = now;
     try {
-      final label = item == null ? 'Finamp' : [item.title, item.artist].whereType<String>().join(' · ');
+      final label = item == null ? 'Slime' : [item.title, item.artist].whereType<String>().join(' · ');
       await HomeWidget.saveWidgetData<String>('title', label);
       await HomeWidget.saveWidgetData<bool>('playing', state.playing);
       await HomeWidget.saveWidgetData<int>('position', position);

@@ -3,7 +3,7 @@
     "@startupErrorTitle": {
         "description": "The title for the error screen that shows when startup fails."
     },
-    "finamp": "Finamp",
+    "finamp": "Slime",
     "@finamp": {
         "description": "App name, possibly translated"
     },

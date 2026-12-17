@@ -139,7 +139,7 @@
     "artists": "Artister",
     "genres": "Genrer",
     "offlineMode": "Offlineläge",
-    "finamp": "Finamp",
+    "finamp": "Slime",
     "password": "Lösenord",
     "pathReturnSlashErrorMessage": "Det går inte att använda en sökväg som ger ”/”.",
     "internalExternalIpExplanation": "För att nå din Jellyfin-server utanför det lokala nätverket behöver du använda serverns externa adress.\n\nDu kan utelämna portnumret om servern använder port 80 för HTTP, port 443 för HTTPS eller Jellyfins standardport 8096.\n\nOm adressen stämmer visas information om servern under adressfältet.",
