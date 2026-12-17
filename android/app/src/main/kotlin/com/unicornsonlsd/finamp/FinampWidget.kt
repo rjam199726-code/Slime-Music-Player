@@ -14,18 +14,6 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.os.Build
 import android.util.TypedValue
-import android.graphics.BitmapShader
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Shader
-import android.os.Build
-import android.util.TypedValue
-import android.graphics.BitmapShader
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Shader
-import android.os.Build
-import android.util.TypedValue
 import android.net.Uri
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
@@ -113,22 +101,6 @@ class FinampWidget : HomeWidgetProvider() {
             .setComponent(ComponentName(context, "com.ryanheise.audioservice.MediaButtonReceiver"))
             .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, code))
         return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    }
-
-    private fun round(source: Bitmap): Bitmap {
-        val out = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        Canvas(out).drawRoundRect(0f, 0f, 256f, 256f, 55f, 55f, paint)
-        return out
-    }
-
-    private fun round(source: Bitmap): Bitmap {
-        val out = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        Canvas(out).drawRoundRect(0f, 0f, 256f, 256f, 55f, 55f, paint)
-        return out
     }
 
     private fun round(source: Bitmap): Bitmap {

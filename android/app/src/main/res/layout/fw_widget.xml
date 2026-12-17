@@ -10,8 +10,6 @@
 <ImageView android:id="@+id/still" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/fw_wave0" android:importantForAccessibility="no"/>
 <ProgressBar android:id="@+id/remaining" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:max="1000" android:progress="1000" android:rotation="180" android:progressDrawable="@drawable/fw_remaining"/>
 <ImageView android:id="@+id/knob" android:layout_width="10dp" android:layout_height="10dp" android:layout_gravity="center_vertical|start" android:src="@drawable/fw_knob" android:importantForAccessibility="no"/>
-<ImageView android:id="@+id/knob" android:layout_width="10dp" android:layout_height="10dp" android:layout_gravity="center_vertical|start" android:src="@drawable/fw_knob" android:importantForAccessibility="no"/>
-<ImageView android:id="@+id/knob" android:layout_width="10dp" android:layout_height="10dp" android:layout_gravity="center_vertical|start" android:src="@drawable/fw_knob" android:importantForAccessibility="no"/>
 </FrameLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 <ImageButton android:id="@+id/shuffle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@android:color/transparent" android:scaleType="fitCenter" android:padding="4dp" android:src="@drawable/fw_shuffle_off" android:contentDescription="Shuffle"/>
