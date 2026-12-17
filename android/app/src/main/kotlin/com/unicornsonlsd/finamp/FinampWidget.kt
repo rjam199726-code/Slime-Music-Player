@@ -104,7 +104,7 @@ class FinampWidget : HomeWidgetProvider() {
                 views.setImageViewIcon(R.id.bar, Icon.createWithBitmap(drawBar(context, manager, ids)))
                 manager.partiallyUpdateAppWidget(ids, views)
             }
-            handler.postDelayed({ tick(context) }, if (awake) 66L else 1000L)
+            handler.postDelayed({ tick(context) }, if (awake) 8L else 1000L)
         }
 
         private fun number(key: String) = (state[key] as? Number)?.toLong() ?: 0L
