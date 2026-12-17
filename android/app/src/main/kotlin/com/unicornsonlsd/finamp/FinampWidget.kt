@@ -89,6 +89,8 @@ class FinampWidget : HomeWidgetProvider() {
         return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
+    private class Wave(val color: Int, val height: Double, val spread: Double, val speed: Double)
+
     companion object {
         private val handler = Handler(Looper.getMainLooper())
         private var state: Map<String, Any?> = emptyMap()
@@ -128,31 +130,43 @@ class FinampWidget : HomeWidgetProvider() {
             val knob = radius + (width - 2 * radius) * played
 
             paint.strokeWidth = 2 * dp
-            paint.color = 0xFF454C59.toInt()
+            paint.color = 0xFF3D3D3D.toInt()
             canvas.drawLine(knob, middle, width - radius, middle, paint)
-            paint.color = 0xFFBFE3FF.toInt()
+            paint.color = 0xFFFFFFFF.toInt()
             canvas.drawLine(radius, middle, knob, middle, paint)
 
-            // Soft swells that shrink to nothing before reaching the dot
+            // Three layered swells that shrink to nothing before reaching the dot
             val time = (System.currentTimeMillis() % 1_000_000L) / 1000.0
             val end = knob - radius
             if (playing && end > radius) {
-                val wave = Path()
-                wave.moveTo(radius, middle)
-                var x = radius
-                while (x < end) {
-                    val edge = minOf(1f, (x - radius) / (16 * dp), (end - x) / (24 * dp))
-                    val swell = 0.55 + 0.27 * Math.sin(x / (11.0 * dp) - time * 3.1) +
-                        0.18 * Math.sin(x / (6.0 * dp) + time * 4.3)
-                    wave.lineTo(x, middle - (7 * dp * edge * swell).toFloat())
-                    x += dp
+                // color, height in dp, width of the humps, speed (negative flows the other way)
+                val layers = listOf(
+                    Wave(0xFF5C5C5C.toInt(), 8.0, 13.0, 2.6),
+                    Wave(0xFF9E9E9E.toInt(), 6.5, 9.0, -3.4),
+                    Wave(0xFFE0E0E0.toInt(), 4.5, 7.0, 4.3)
+                )
+                for (layer in layers) {
+                    paint.color = layer.color
+                    val wave = Path()
+                    wave.moveTo(radius, middle)
+                    var x = radius
+                    while (x < end) {
+                        val edge = minOf(1f, (x - radius) / (16 * dp), (end - x) / (24 * dp))
+                        val swell = 0.55 + 0.27 * Math.sin(x / (layer.spread * dp) - time * layer.speed) +
+                            0.18 * Math.sin(x / (layer.spread * 0.55 * dp) + time * layer.speed * 1.4)
+                        wave.lineTo(x, middle - (layer.height * dp * edge * swell).toFloat())
+                        x += dp
+                    }
+                    wave.lineTo(end, middle)
+                    wave.close()
+                    canvas.drawPath(wave, paint)
                 }
-                wave.lineTo(end, middle)
-                wave.close()
-                canvas.drawPath(wave, paint)
             }
+            // White ring with a black center
             paint.color = 0xFFFFFFFF.toInt()
             canvas.drawCircle(knob, middle, radius, paint)
+            paint.color = 0xFF161616.toInt()
+            canvas.drawCircle(knob, middle, radius - 1.5f * dp, paint)
             return bitmap
         }
     }
