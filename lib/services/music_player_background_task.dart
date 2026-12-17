@@ -1124,6 +1124,11 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
 
   @override
   Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
+    // Repeat button on the home screen widget
+    if (name == 'widgetRepeat') {
+      GetIt.instance<QueueService>().toggleLoopMode();
+      return;
+    }
     late final CustomPlaybackActions action;
     try {
       action = CustomPlaybackActions.values.firstWhere((element) => element.name == name);

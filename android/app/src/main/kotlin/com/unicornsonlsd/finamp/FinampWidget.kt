@@ -13,12 +13,14 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Shader
 import android.os.Build
-import android.util.TypedValue
+import android.graphics.Path
+import android.graphics.drawable.Icon
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import android.net.Uri
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
-import android.support.v4.media.session.PlaybackStateCompat
-import es.antonborri.home_widget.HomeWidgetPlugin
 import android.view.KeyEvent
 import android.view.View
 import android.widget.RemoteViews
@@ -35,9 +37,6 @@ class FinampWidget : HomeWidgetProvider() {
         val art = data.getString("art", null)?.let { load(context, Uri.parse(it)) }
         if (art != null) views.setImageViewBitmap(R.id.art, art)
         else views.setImageViewResource(R.id.art, R.drawable.fw_dragon)
-        views.setViewVisibility(R.id.wave, if (playing) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.still, if (playing) View.GONE else View.VISIBLE)
-        views.setProgressBar(R.id.remaining, 1000, 1000 - data.getInt("played", 0), false)
         views.setImageViewResource(R.id.play, if (playing) R.drawable.fw_pause else R.drawable.fw_play)
         views.setOnClickPendingIntent(R.id.prev, key(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS))
         views.setOnClickPendingIntent(R.id.play, key(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
@@ -51,15 +50,11 @@ class FinampWidget : HomeWidgetProvider() {
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             views.setOnClickPendingIntent(R.id.art, PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE))
         }
-        ids.forEach {
-            if (Build.VERSION.SDK_INT >= 31) {
-                // Track width = widget width minus padding, art and gap
-                val track = manager.getAppWidgetOptions(it).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 360) - 106
-                val x = (track - 10) * data.getInt("played", 0) / 1000f
-                views.setViewLayoutMargin(R.id.knob, RemoteViews.MARGIN_START, x, TypedValue.COMPLEX_UNIT_DIP)
-            }
-            manager.updateAppWidget(it, views)
-        }
+        state = data.all.toMap()
+        views.setImageViewIcon(R.id.bar, Icon.createWithBitmap(drawBar(context, manager, ids)))
+        manager.updateAppWidget(ids, views)
+        handler.removeCallbacksAndMessages(null)
+        if (playing) tick(context.applicationContext)
     }
 
     private fun mode(context: Context, action: String): PendingIntent {
@@ -70,23 +65,14 @@ class FinampWidget : HomeWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         if (action != SHUFFLE && action != REPEAT) return super.onReceive(context, intent)
-        val data = HomeWidgetPlugin.getData(context)
         val pending = goAsync()
         val app = context.applicationContext
         var browser: MediaBrowserCompat? = null
         val callback = object : MediaBrowserCompat.ConnectionCallback() {
             override fun onConnected() {
                 val controls = MediaControllerCompat(app, browser!!.sessionToken).transportControls
-                if (action == SHUFFLE) {
-                    controls.setShuffleMode(if (data.getBoolean("shuffle", false)) PlaybackStateCompat.SHUFFLE_MODE_NONE else PlaybackStateCompat.SHUFFLE_MODE_ALL)
-                } else {
-                    // off -> all -> one -> off
-                    controls.setRepeatMode(when (data.getInt("repeat", 0)) {
-                        0 -> PlaybackStateCompat.REPEAT_MODE_ALL
-                        1 -> PlaybackStateCompat.REPEAT_MODE_ONE
-                        else -> PlaybackStateCompat.REPEAT_MODE_NONE
-                    })
-                }
+                // Finamp keeps shuffle and repeat in its own queue, so ask it to toggle them
+                controls.sendCustomAction(if (action == SHUFFLE) "shuffle" else "widgetRepeat", null)
                 browser?.disconnect()
                 pending.finish()
             }
@@ -101,6 +87,74 @@ class FinampWidget : HomeWidgetProvider() {
             .setComponent(ComponentName(context, "com.ryanheise.audioservice.MediaButtonReceiver"))
             .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, code))
         return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    companion object {
+        private val handler = Handler(Looper.getMainLooper())
+        private var state: Map<String, Any?> = emptyMap()
+
+        // Redraws only the progress bar, about 15 times a second, while the screen is on
+        private fun tick(context: Context) {
+            val awake = (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+            if (awake) {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(ComponentName(context, FinampWidget::class.java))
+                if (ids.isEmpty()) return
+                val views = RemoteViews(context.packageName, R.layout.fw_widget)
+                views.setImageViewIcon(R.id.bar, Icon.createWithBitmap(drawBar(context, manager, ids)))
+                manager.partiallyUpdateAppWidget(ids, views)
+            }
+            handler.postDelayed({ tick(context) }, if (awake) 66L else 1000L)
+        }
+
+        private fun number(key: String) = (state[key] as? Number)?.toLong() ?: 0L
+
+        private fun drawBar(context: Context, manager: AppWidgetManager, ids: IntArray): Bitmap {
+            val dp = minOf(context.resources.displayMetrics.density, 3f)
+            val options = manager.getAppWidgetOptions(ids.first())
+            val width = maxOf(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 360) - 106, 100) * dp
+            val height = 16 * dp
+            val playing = state["playing"] == true
+            var position = number("position")
+            if (playing) position += (System.currentTimeMillis() - number("savedAt")) * number("speed") / 1000
+            val length = number("length")
+            val played = if (length > 0) (position.toFloat() / length).coerceIn(0f, 1f) else 0f
+
+            val bitmap = Bitmap.createBitmap(width.toInt(), height.toInt(), Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val radius = 5 * dp
+            val middle = height / 2
+            val knob = radius + (width - 2 * radius) * played
+
+            paint.strokeWidth = 2 * dp
+            paint.color = 0xFF454C59.toInt()
+            canvas.drawLine(knob, middle, width - radius, middle, paint)
+            paint.color = 0xFFBFE3FF.toInt()
+            canvas.drawLine(radius, middle, knob, middle, paint)
+
+            // Soft swells that shrink to nothing before reaching the dot
+            val time = (System.currentTimeMillis() % 1_000_000L) / 1000.0
+            val end = knob - radius
+            if (playing && end > radius) {
+                val wave = Path()
+                wave.moveTo(radius, middle)
+                var x = radius
+                while (x < end) {
+                    val edge = minOf(1f, (x - radius) / (16 * dp), (end - x) / (24 * dp))
+                    val swell = 0.55 + 0.27 * Math.sin(x / (11.0 * dp) - time * 3.1) +
+                        0.18 * Math.sin(x / (6.0 * dp) + time * 4.3)
+                    wave.lineTo(x, middle - (7 * dp * edge * swell).toFloat())
+                    x += dp
+                }
+                wave.lineTo(end, middle)
+                wave.close()
+                canvas.drawPath(wave, paint)
+            }
+            paint.color = 0xFFFFFFFF.toInt()
+            canvas.drawCircle(knob, middle, radius, paint)
+            return bitmap
+        }
     }
 
     private fun round(source: Bitmap): Bitmap {
