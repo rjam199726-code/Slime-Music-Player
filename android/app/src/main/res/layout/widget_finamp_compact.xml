@@ -4,13 +4,13 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:padding="4dp"
+    android:padding="2dp"
     android:background="@drawable/widget_finamp_background">
 
     <ImageView
         android:id="@+id/widget_artwork"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
         android:scaleType="centerCrop"
         android:contentDescription="@string/finamp_widget_artwork" />
 
@@ -18,7 +18,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:layout_marginStart="7dp"
+        android:layout_marginStart="6dp"
         android:orientation="vertical"
         android:gravity="center_vertical">
 
