@@ -29,3 +29,10 @@ subprojects {
 tasks.register("clean", Delete) {
     delete rootProject.layout.buildDirectory
 }
+allprojects {
+    configurations.all {
+        resolutionStrategy {
+            force 'androidx.glance:glance-appwidget:1.1.1'
+        }
+    }
+}
