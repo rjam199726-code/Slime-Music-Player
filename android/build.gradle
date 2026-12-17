@@ -20,6 +20,12 @@ subprojects {
                 buildToolsVersion "36.0.0"
             }
         }
+        // home_widget defaults to Java 1.8, which is too old for its libraries
+        if (project.name == "home_widget") {
+            project.android.compileOptions.sourceCompatibility = JavaVersion.VERSION_11
+            project.android.compileOptions.targetCompatibility = JavaVersion.VERSION_11
+            project.android.kotlinOptions.jvmTarget = "11"
+        }
     }
 }
 subprojects {
