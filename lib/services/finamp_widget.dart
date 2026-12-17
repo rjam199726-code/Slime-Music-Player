@@ -18,7 +18,7 @@ class FinampWidget {
 
   static Future<void> _push(BaseAudioHandler handler) async {
     try {
-      final item = handler.mediaItem.valueOrNull;
+      final item = handler.mediaItem.value;
       final state = handler.playbackState.value;
       final length = item?.duration?.inMilliseconds ?? 0;
       final played = length > 0 ? (state.position.inMilliseconds * 1000 ~/ length).clamp(0, 1000) : 0;

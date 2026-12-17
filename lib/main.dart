@@ -115,6 +115,7 @@ import 'screens/view_selector.dart';
 import 'screens/volume_normalization_settings_screen.dart';
 import 'services/audio_service_helper.dart';
 import 'services/jellyfin_api_helper.dart';
+import 'services/finamp_widget.dart';
 import 'services/music_player_background_task.dart';
 import 'setup_logging.dart';
 
@@ -505,6 +506,7 @@ Future<void> _setupPlaybackServices() async {
   );
 
   GetIt.instance.registerSingleton<MusicPlayerBackgroundTask>(audioHandler);
+  FinampWidget.start(audioHandler);
   var queueService = QueueService();
   GetIt.instance.registerSingleton(queueService);
   audioHandler.onQueueServiceAvailable(); // breaking circular dependency
