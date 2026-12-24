@@ -42,9 +42,40 @@ class MainActivity : AudioServiceActivity() {
 
         private const val SET_NATIVE_THEME_CHANNEL = "com.unicornsonlsd.finamp/set_native_theme"
         private const val SET_NATIVE_THEME_CHANNEL_LOG_TAG = "setNativeThemeChannel"
+        private const val SLIME_FLOW_DISPLAY_CHANNEL = "com.unicornsonlsd.finamp/slime_flow_display"
     }
 
     private lateinit var mediaRouter: MediaRouter
+    private var previousFlowRefreshRate: Float? = null
+
+    // Request the fastest mode at the current resolution while Flow is visible.
+    // Android remains free to apply power, thermal and user display policies.
+    @Suppress("DEPRECATION")
+    private fun setFlowHighRefresh(enabled: Boolean) {
+        val attributes = window.attributes
+        if (enabled) {
+            if (previousFlowRefreshRate != null) return
+            val currentDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                windowManager.defaultDisplay
+            } ?: return
+            previousFlowRefreshRate = attributes.preferredRefreshRate
+            val currentMode = currentDisplay.mode
+            val fastest = currentDisplay.supportedModes
+                .filter {
+                    it.physicalWidth == currentMode.physicalWidth &&
+                        it.physicalHeight == currentMode.physicalHeight
+                }
+                .maxOfOrNull { it.refreshRate } ?: currentMode.refreshRate
+            attributes.preferredRefreshRate = fastest
+        } else {
+            val previous = previousFlowRefreshRate ?: return
+            attributes.preferredRefreshRate = previous
+            previousFlowRefreshRate = null
+        }
+        window.attributes = attributes
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         updateIntent(intent)
@@ -69,6 +100,23 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            SLIME_FLOW_DISPLAY_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "setHighRefresh" -> {
+                    val enabled = call.arguments as? Boolean
+                    if (enabled == null) {
+                        result.error("INVALID_ARGUMENT", "Expected a boolean", null)
+                    } else {
+                        setFlowHighRefresh(enabled)
+                        result.success(null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CLIENT_CERT_CHANNEL,

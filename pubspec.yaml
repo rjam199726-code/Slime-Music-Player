@@ -241,6 +241,9 @@ flutter:
     - images/album_white.png
     - images/finamp_cropped.png
     - images/finamp_cropped.svg
+    - images/slime_glacier_bit.svg
+    - images/slime_glacier_bit_monochrome.svg
+    - assets/slime/
     - images/jellyfin-icon-transparent.png
     - assets/icon/icon_square_bg-black.png # preview image for Discord RPC Fallback Icon Setting
     - assets/icon/icon_combined.png # preview image for Discord RPC Fallback Icon Setting
@@ -283,16 +286,18 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/icon_combined.png"
-  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
-  adaptive_icon_background: "#000B25"
+  image_path: "assets/slime/glacier_bit_icon.png"
+  adaptive_icon_foreground: "assets/slime/glacier_bit_foreground.png"
+  adaptive_icon_background: "#101525"
+  adaptive_icon_monochrome: "assets/slime/glacier_bit_monochrome.png"
+  adaptive_icon_foreground_inset: 0
   remove_alpha_ios: true
   macos:
     generate: true
-    image_path: "assets/icon/icon_combined_macos.png"
+    image_path: "assets/slime/glacier_bit_icon.png"
 
 msix_config:
-  display_name: Finamp
+  display_name: Slime Music Player
   publisher_display_name: Finamp
   identity_name: com.unicornsonlsd.finamp
   # Releases uploaded to the Microsoft Store have to end in .0
@@ -303,7 +308,7 @@ msix_config:
   # because packages can only be updated to higher versions
   # and we want to reserve the .0 revision as the stable version
   msix_version: 1.0.3.1
-  logo_path: ./images/finamp_cropped.png
+  logo_path: ./assets/slime/glacier_bit_icon.png
   trim_logo: false # don't force logo to be square, it will be stretched
   # backgroundMediaPlayback prevents apps from getting muted or killed when being in the background (won't build if included at the moment)
   # internetClient is used to allow access to remote Jellyfin servers through the internet

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:finamp/components/PlayerScreen/queue_source_helper.dart';
+import 'package:finamp/components/PlayerScreen/slime_flow.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/feedback_helper.dart';
@@ -18,9 +19,10 @@ import '../../services/favorite_provider.dart';
 import '../album_image.dart';
 
 class PlayerScreenAlbumImage extends ConsumerWidget {
-  const PlayerScreenAlbumImage({super.key, this.showHiddenPlayerActions = false});
+  const PlayerScreenAlbumImage({super.key, this.showHiddenPlayerActions = false, this.inFlowLayout = false});
 
   final bool showHiddenPlayerActions;
+  final bool inFlowLayout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,23 +88,26 @@ class PlayerScreenAlbumImage extends ConsumerWidget {
                   //print(
                   //    "control height is ${MediaQuery.sizeOf(context).height - 53.0 - constraints.maxHeight - 24}");
                   final minPadding = ref.watch(finampSettingsProvider.playerScreenCoverMinimumPadding);
-                  final horizontalPadding = constraints.maxWidth * (minPadding / 100.0);
-                  final verticalPadding = constraints.maxHeight * (minPadding / 100.0);
+                  final horizontalPadding = inFlowLayout ? 0.0 : constraints.maxWidth * (minPadding / 100.0);
+                  final verticalPadding = inFlowLayout ? 0.0 : constraints.maxHeight * (minPadding / 100.0);
                   return Padding(
                     padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
-                    child: AlbumImage(
-                      imageListenable: currentAlbumImageProvider,
-                      borderRadius: BorderRadius.circular(8.0),
-                      // Load player cover at max size to allow more seamless scaling
-                      autoScale: false,
-                      decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                            blurRadius: 24,
-                            offset: const Offset(0, 4),
-                            color: Colors.black.withValues(alpha: 0.3),
-                          ),
-                        ],
+                    child: SlimeFlowArtworkFrame(
+                      color: Theme.of(context).colorScheme.primary,
+                      child: AlbumImage(
+                        imageListenable: currentAlbumImageProvider,
+                        borderRadius: BorderRadius.circular(15.0),
+                        // Load player cover at max size to allow more seamless scaling
+                        autoScale: false,
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              blurRadius: 24,
+                              offset: const Offset(0, 4),
+                              color: Colors.black.withValues(alpha: 0.3),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );

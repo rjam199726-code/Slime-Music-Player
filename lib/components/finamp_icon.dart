@@ -11,13 +11,17 @@ class FinampIcon extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final icon = SvgPicture.asset("images/finamp_cropped.svg", width: width, height: height);
     final useMonochromeIcon = ref.watch(finampSettingsProvider.useMonochromeIcon);
+    final icon = SvgPicture.asset(
+      overrideColor != null || useMonochromeIcon
+          ? "images/slime_glacier_bit_monochrome.svg"
+          : "images/slime_glacier_bit.svg",
+      width: width,
+      height: height,
+    );
     final scheme = Theme.of(context).colorScheme;
-    // White on dark themes and black on light ones, unless the accent color option is on
-    final color = overrideColor ?? (useMonochromeIcon ? scheme.primary : scheme.onSurface);
-
-    // Basically this uses the icon as a mask on top of a solid color
+    if (overrideColor == null && !useMonochromeIcon) return icon;
+    final color = overrideColor ?? scheme.primary;
     return ColorFiltered(colorFilter: ColorFilter.mode(color, BlendMode.srcIn), child: icon);
   }
 }

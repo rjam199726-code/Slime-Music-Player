@@ -10,6 +10,7 @@ import 'package:finamp/components/PlayerScreen/player_screen_appbar_title.dart';
 import 'package:finamp/components/PlayerScreen/player_split_screen_scaffold.dart';
 import 'package:finamp/components/PlayerScreen/queue_button.dart';
 import 'package:finamp/components/PlayerScreen/queue_list.dart';
+import 'package:finamp/components/PlayerScreen/slime_flow.dart';
 import 'package:finamp/components/PlayerScreen/track_name_content.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/global_snackbar.dart';
@@ -19,7 +20,6 @@ import 'package:finamp/menus/output_menu.dart';
 import 'package:finamp/menus/playlist_actions_menu.dart';
 import 'package:finamp/menus/track_menu.dart';
 import 'package:finamp/models/finamp_models.dart';
-import 'package:finamp/screens/blurred_player_screen_background.dart';
 import 'package:finamp/screens/lyrics_screen.dart';
 import 'package:finamp/services/current_track_metadata_provider.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
@@ -310,7 +310,8 @@ class _PlayerScreenContent extends ConsumerWidget {
               extendBodyBehindAppBar: true,
               body: Stack(
                 children: [
-                  if (ref.watch(finampSettingsProvider.useCoverAsBackground)) const BlurredPlayerScreenBackground(),
+                  if (ref.watch(finampSettingsProvider.useCoverAsBackground))
+                    Positioned.fill(child: SlimeFlowBackground(palette: Theme.of(context).colorScheme)),
                   SafeArea(
                     minimum: EdgeInsets.only(top: toolbarHeight),
                     child: LayoutBuilder(
@@ -365,38 +366,25 @@ class _PlayerScreenContent extends ConsumerWidget {
                             ],
                           );
                         } else {
-                          return Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                height: controller.albumSize.height,
-                                width: controller.albumSize.width,
-                                child: PlayerScreenAlbumImage(
-                                  showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
-                                ),
-                              ),
-                              SizedBox(
-                                height: controller.controlsSize.height,
-                                width: controller.controlsSize.width,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    TrackNameContent(controller),
-                                    ControlArea(controller),
-                                    if (controller.shouldShow(PlayerHideable.bottomActions))
-                                      _buildBottomActions(
-                                        context,
-                                        controller,
-                                        isLyricsLoading: isLyricsLoading,
-                                        isLyricsAvailable: isLyricsAvailable,
-                                      ),
-                                    if (!controller.shouldShow(PlayerHideable.bottomActions)) const SizedBox(height: 5),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          return SlimeFlowPortraitLayout(
+                            artworkInset:
+                                constraints.maxWidth *
+                                ref.watch(finampSettingsProvider.playerScreenCoverMinimumPadding) /
+                                100,
+                            artwork: PlayerScreenAlbumImage(
+                              inFlowLayout: true,
+                              showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+                            ),
+                            details: TrackNameContent(controller),
+                            controls: ControlArea(controller),
+                            actions: controller.shouldShow(PlayerHideable.bottomActions)
+                                ? _buildBottomActions(
+                                    context,
+                                    controller,
+                                    isLyricsLoading: isLyricsLoading,
+                                    isLyricsAvailable: isLyricsAvailable,
+                                  )
+                                : null,
                           );
                         }
                       },

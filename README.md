@@ -1,3 +1,18 @@
+# Slime Music Player
+
+Slime Player is a personal Jellyfin music player based on [Finamp](https://github.com/finamp-app/finamp). This fork is intended for personal use and a small circle of friends.
+
+The current foundation includes Jellyfin streaming, downloads, synchronized lyrics, playback queues and theme options. Planned work includes a distinct visual identity, more layout and player customization, and improved library discovery.
+
+## Development
+
+This is a Flutter project. See `CONTRIBUTING.md` for setup instructions and `flutter doctor -v` to check your environment. The internal Dart package name and platform identifiers currently retain their existing values.
+
+## Credits and license
+
+Slime Player is derived from Finamp. The original source is distributed under the Mozilla Public License 2.0, included in `LICENSE`. The upstream project information follows below.
+
+---
 ![Several screenshots of Finamp, featuring various screens in the app on desktop, Android, and iOS](<images/GitHub_Banner.png>)
 
 <div align="center">

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finamp/components/PlayerScreen/player_buttons_loop_mode.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons_playback_order.dart';
+import 'package:finamp/components/PlayerScreen/slime_flow.dart';
 import 'package:finamp/components/Shortcuts/global_shortcut_manager.dart';
 import 'package:finamp/components/Shortcuts/music_control_shortcuts.dart';
 import 'package:finamp/components/audio_fade_progress_visualizer_container.dart';
@@ -184,15 +185,7 @@ class _RoundedIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final actualBorderRadius = borderRadius ?? BorderRadius.circular(height);
     final actualIcon = icon is Icon ? _addDropShadow(icon as Icon, context) : icon;
-    final button = SizedBox(
-      width: width,
-      height: height,
-      child: Material(
-        borderRadius: actualBorderRadius,
-        color: IconTheme.of(context).color!.withValues(alpha: 0.15),
-        child: InkWell(borderRadius: actualBorderRadius, onTap: onTap, child: actualIcon),
-      ),
-    );
+    final button = SlimeFlowPlaySurface(size: width, borderRadius: actualBorderRadius, onTap: onTap, child: actualIcon);
 
     return Semantics(
       excludeSemantics: true,

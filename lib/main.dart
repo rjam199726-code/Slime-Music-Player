@@ -1037,7 +1037,7 @@ class FinampApp extends ConsumerWidget {
         : null;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: "Slime",
+      title: "Slime Music Player",
       routes: {
         SplashScreen.routeName: (context) => const SplashScreen(),
         LoginScreen.routeName: (context) => const LoginScreen(),
@@ -1156,7 +1156,7 @@ class FinampErrorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: "Slime",
+      title: "Slime Music Player",
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -1189,7 +1189,7 @@ class ErrorScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Hero(tag: "finamp_logo", child: SvgPicture.asset('images/finamp_cropped.svg', width: 75, height: 75)),
+              Hero(tag: "finamp_logo", child: SvgPicture.asset('images/slime_glacier_bit.svg', width: 75, height: 75)),
               const SizedBox(height: 16.0),
               Text.rich(
                 TextSpan(

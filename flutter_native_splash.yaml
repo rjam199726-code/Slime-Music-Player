@@ -1,15 +1,15 @@
 # Mirrors the app theme backgrounds from lib/color_schemes.g.dart:
-# - lightColorScheme.background = #FCFDFE
-# - darkColorScheme.background = #101315
+# - lightColorScheme.background = #101525
+# - darkColorScheme.background = #101525
 flutter_native_splash:
   android: true
   ios: true
   web: false
 
-  color: "#FCFDFE"
-  color_dark: "#101315"
-  image: assets/icon/icon_foreground.png
-  image_ios: assets/icon/splash_ios_light.png
+  color: "#101525"
+  color_dark: "#101525"
+  image: assets/slime/glacier_bit_foreground.png
+  image_ios: assets/slime/glacier_bit_foreground.png
   android_gravity: center
   ios_content_mode: center
   fullscreen: false
@@ -20,6 +20,6 @@ flutter_native_splash:
     - ios/Runner/Info-Release.plist
 
   android_12:
-    color: "#FCFDFE"
-    color_dark: "#101315"
-    image: assets/icon/icon_foreground.png
+    color: "#101525"
+    color_dark: "#101525"
+    image: assets/slime/glacier_bit_foreground.png
