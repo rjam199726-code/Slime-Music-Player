@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -77,6 +78,26 @@ class _FlowPainter extends CustomPainter {
   final Animation<double> clock;
   final ColorScheme palette;
   final double? previewPhase;
+  Size? _dotSize;
+  List<Offset> _dots = const [];
+
+  void _prepareDots(Size size) {
+    if (_dotSize == size) return;
+    _dotSize = size;
+    final dots = <Offset>[];
+    const spacing = 6.0;
+    for (var row = 0; row * spacing < size.height; row++) {
+      final y = row * spacing;
+      for (var x = (row.isOdd ? spacing / 2 : 0.0); x < size.width; x += spacing) {
+        final nx = x / size.width;
+        final ny = y / size.height;
+        final left = math.exp(-((nx - 0.02) * (nx - 0.02) / 0.026 + (ny - 0.76) * (ny - 0.76) / 0.018));
+        final right = math.exp(-((nx - 0.98) * (nx - 0.98) / 0.026 + (ny - 0.58) * (ny - 0.58) / 0.012));
+        if (math.max(left, right) > 0.38) dots.add(Offset(x, y));
+      }
+    }
+    _dots = dots;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -84,118 +105,101 @@ class _FlowPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final t = (previewPhase ?? clock.value) * math.pi * 2;
     final light = palette.brightness == Brightness.light;
-    canvas.drawRect(rect, Paint()..color = light ? const Color(0xfff1f4f2) : const Color(0xff101417));
-    final colors = [palette.primary, palette.tertiary, palette.secondary];
-    for (var i = 0; i < colors.length; i++) {
-      final phase = t + i * 2.1;
-      final center = Offset(size.width * (0.5 + 0.42 * math.cos(phase)), size.height * (0.43 + 0.37 * math.sin(phase)));
-      final radius = math.max(size.width, size.height) * (0.55 + 0.05 * math.sin(phase));
-      final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [
-            colors[i].withValues(alpha: light ? 0.30 : 0.57),
-            colors[i].withValues(alpha: light ? 0.12 : 0.20),
-            colors[i].withValues(alpha: 0),
-          ],
-          stops: const [0, 0.48, 1],
-        ).createShader(Rect.fromCircle(center: center, radius: radius));
-      canvas.drawRect(rect, paint);
-    }
-    // Each ribbon has independent harmonics. Integer time harmonics keep the
-    // long loop seamless while the width and curvature continually change.
-    const seeds = [1.7, 4.2, 2.6, 5.3];
-    const levels = [0.25, 0.47, 0.66, 0.83];
-    const samples = 16;
-    for (var ribbon = 0; ribbon < seeds.length; ribbon++) {
-      final seed = seeds[ribbon];
-      final center = <double>[];
-      final widths = <double>[];
-      for (var i = 0; i <= samples; i++) {
-        final x = i / samples;
-        final u = x * math.pi * 2;
-        center.add(
-          size.height *
-              (levels[ribbon] +
-                  (0.5 - x) * (0.19 + ribbon * 0.018) +
-                  0.072 * math.sin(u * (0.75 + ribbon * 0.09) + 2 * t + seed) +
-                  0.033 * math.sin(u * 1.55 - 3 * t + seed * 1.8) +
-                  0.023 * math.sin(u * 0.42 + t + seed * 2.3)),
-        );
-        widths.add(
-          size.height *
-              (0.047 + 0.023 * math.sin(u * 0.72 + 2 * t + seed) + 0.013 * math.sin(u * 1.28 - t + seed * 1.4)),
-        );
-      }
-      List<Offset> strand(double fraction) => [
-        for (var i = 0; i <= samples; i++) Offset(size.width * i / samples, center[i] + widths[i] * fraction),
-      ];
-      final top = strand(-1);
-      final bottom = strand(1).reversed.toList();
-      final sheet = _smoothPath(top)..lineTo(bottom.first.dx, bottom.first.dy);
-      _appendSmoothPath(sheet, bottom);
-      sheet.close();
-      final color = colors[ribbon % colors.length];
-      final sheen = LinearGradient(
-        colors: [
-          color.withValues(alpha: 0.015),
-          color.withValues(alpha: light ? 0.10 : 0.22),
-          color.withValues(alpha: light ? 0.06 : 0.13),
-          color.withValues(alpha: 0.01),
-        ],
-        stops: const [0, 0.34, 0.67, 1],
-      ).createShader(rect);
-      canvas.drawPath(sheet, Paint()..shader = sheen);
-
-      // Fine strands fan out and converge with the ribbon's changing width.
-      final threadPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..shader = LinearGradient(
-          colors: [
-            color.withValues(alpha: 0.02),
-            color.withValues(alpha: light ? 0.18 : 0.38),
-            color.withValues(alpha: light ? 0.11 : 0.22),
-            color.withValues(alpha: 0.015),
-          ],
-          stops: const [0, 0.35, 0.7, 1],
-        ).createShader(rect);
-      for (var thread = 0; thread <= 8; thread++) {
-        threadPaint.strokeWidth = thread == 0 || thread == 8 ? 1.35 : 0.7;
-        canvas.drawPath(_smoothPath(strand(-1 + thread / 4)), threadPaint);
-      }
-    }
-    // A fixed scrim keeps controls legible as the colors move.
+    Color tone(int day, int night, [double amount = 0.10]) =>
+        Color.lerp(Color(light ? day : night), palette.primary, amount)!;
     canvas.drawRect(
       rect,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: light
-              ? const [Color(0x44ffffff), Color(0x22ffffff), Color(0xcfffffff)]
-              : const [Color(0x330b1014), Color(0x100b1014), Color(0xc90b1014)],
-          stops: [0, 0.47, 1],
+          colors: [
+            tone(0xfff1f3f6, 0xff171e29, 0.04),
+            tone(0xfff7f8f5, 0xff202b35, 0.05),
+            tone(0xffded8c8, 0xff34333b, 0.08),
+          ],
+          stops: const [0, 0.48, 1],
         ).createShader(rect),
     );
-  }
 
-  // Interpolating cubic curves keep the sampled strands smooth at joins.
-  static Path _smoothPath(List<Offset> points) {
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    _appendSmoothPath(path, points);
-    return path;
-  }
-
-  static void _appendSmoothPath(Path path, List<Offset> points) {
-    for (var i = 0; i < points.length - 1; i++) {
-      final before = points[i == 0 ? 0 : i - 1];
-      final start = points[i];
-      final end = points[i + 1];
-      final after = points[i + 2 < points.length ? i + 2 : points.length - 1];
-      final c1 = start + (end - before) / 6;
-      final c2 = end - (after - start) / 6;
-      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, end.dx, end.dy);
+    // Broad, overlapping sheets move independently through a seamless loop.
+    const levels = [0.48, 0.515, 0.56, 0.625, 0.70];
+    final shades = [
+      tone(0xffb6cccf, 0xff344b56),
+      tone(0xff98b5b7, 0xff304953),
+      tone(0xff86a5a6, 0xff30444d),
+      tone(0xff91aaa3, 0xff38494b),
+      tone(0xffa9b6a5, 0xff424b47),
+    ];
+    Path sheet(int layer) {
+      final path = Path();
+      const steps = 64;
+      for (var i = 0; i <= steps; i++) {
+        final x = i / steps;
+        final u = x * math.pi * 2;
+        final y =
+            size.height *
+            (levels[layer] +
+                0.035 * math.sin(u * 0.83 + t + layer * 0.57) +
+                0.014 * math.sin(u * 1.65 - 2 * t + layer * 0.9) +
+                0.018 * (x - 0.5));
+        if (i == 0) {
+          path.moveTo(0, y);
+        } else {
+          path.lineTo(size.width * x, y);
+        }
+      }
+      return path
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close();
     }
+
+    final surface = sheet(0);
+    for (var layer = 0; layer < levels.length; layer++) {
+      final shade = shades[layer];
+      canvas.drawPath(
+        sheet(layer),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              shade.withValues(alpha: light ? 0.62 : 0.72),
+              shade.withValues(alpha: light ? 0.42 : 0.53),
+              tone(0xffd6c6ad, 0xff37343c).withValues(alpha: 0.28),
+            ],
+            stops: const [0.37, 0.70, 1],
+          ).createShader(rect),
+      );
+    }
+
+    // Concentric translucent bands appear only within the water.
+    canvas.save();
+    canvas.clipPath(surface);
+    final center = Offset(size.width * 0.5, size.height * 0.46);
+    final unit = size.shortestSide;
+    for (var ring = 0; ring < 4; ring++) {
+      final radius = unit * (0.44 + ring * 0.17 + 0.012 * math.sin(t + ring * 0.7));
+      final band = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = unit * 0.10
+        ..color = (light ? Colors.white : const Color(0xffb6d6d4)).withValues(
+          alpha: light ? 0.18 - ring * 0.022 : 0.065 - ring * 0.008,
+        );
+      canvas.drawCircle(center, radius, band);
+    }
+    canvas.restore();
+
+    _prepareDots(size);
+    canvas.drawPoints(
+      ui.PointMode.points,
+      _dots,
+      Paint()
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.25
+        ..color = (light ? const Color(0xff395d60) : const Color(0xffa6c9c6)).withValues(alpha: light ? 0.16 : 0.13),
+    );
   }
 
   @override
@@ -212,11 +216,11 @@ class SlimeFlowArtworkFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: color.withValues(alpha: 0.48), width: 1.5),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.32), width: 1),
       boxShadow: [
-        BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 28, spreadRadius: 2),
-        const BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8)),
+        BoxShadow(color: color.withValues(alpha: 0.08), blurRadius: 24, spreadRadius: 1),
+        const BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 8)),
       ],
     ),
     child: Padding(

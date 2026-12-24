@@ -8,6 +8,8 @@ import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/datetime_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,6 +31,8 @@ class ItemCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(slimeInterfaceStyleProvider);
+    final panel = style != SlimeInterfaceStyle.slimeFlow;
     final showText = forHomeScreen || ref.watch(finampSettingsProvider.showTextOnGridView);
     final hasImage = !(item.blurHash == null && item.imageId == null);
     final itemName = item.name ?? context.l10n.unknownName;
@@ -49,14 +53,19 @@ class ItemCard extends ConsumerWidget {
       child: Container(
         constraints: BoxConstraints(maxWidth: calculateItemCollectionCardWidth(ref, forHomeScreen: forHomeScreen).$1),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(borderRadius: AlbumImage.defaultBorderRadius),
+        padding: EdgeInsets.all(panel ? 4 : 0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(style.cornerRadius),
+          color: panel ? Theme.of(context).colorScheme.surfaceContainerLow : null,
+          border: panel ? Border.all(color: Theme.of(context).colorScheme.outlineVariant) : null,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AspectRatio(
               aspectRatio: 1, // Square aspect ratio for album art
               child: ClipRRect(
-                borderRadius: AlbumImage.defaultBorderRadius,
+                borderRadius: BorderRadius.circular(style.cornerRadius),
                 child: Stack(
                   children: [
                     if (!hasImage && !showText)
@@ -76,6 +85,7 @@ class ItemCard extends ConsumerWidget {
                       )
                     else
                       AlbumImage(
+                        borderRadius: BorderRadius.circular(style.cornerRadius),
                         item: item,
                         sizePreset: ref.watch(
                           forHomeScreen

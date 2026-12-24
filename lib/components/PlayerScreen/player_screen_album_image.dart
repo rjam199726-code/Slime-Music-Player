@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:finamp/components/PlayerScreen/queue_source_helper.dart';
-import 'package:finamp/components/PlayerScreen/slime_flow.dart';
+import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/feedback_helper.dart';
@@ -92,11 +93,11 @@ class PlayerScreenAlbumImage extends ConsumerWidget {
                   final verticalPadding = inFlowLayout ? 0.0 : constraints.maxHeight * (minPadding / 100.0);
                   return Padding(
                     padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
-                    child: SlimeFlowArtworkFrame(
-                      color: Theme.of(context).colorScheme.primary,
+                    child: SlimeInterfaceArtworkFrame(
+                      style: ref.watch(slimeInterfaceStyleProvider),
                       child: AlbumImage(
                         imageListenable: currentAlbumImageProvider,
-                        borderRadius: BorderRadius.circular(15.0),
+                        borderRadius: BorderRadius.zero,
                         // Load player cover at max size to allow more seamless scaling
                         autoScale: false,
                         decoration: BoxDecoration(

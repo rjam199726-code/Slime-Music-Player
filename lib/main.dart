@@ -58,6 +58,8 @@ import 'package:finamp/services/playback_history_service.dart';
 import 'package:finamp/services/playon_service.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_theme.dart';
 import 'package:finamp/services/tray_service.dart';
 import 'package:finamp/services/ui_overlay_setter_observer.dart';
 import 'package:finamp/services/widget_bindings_observer_provider.dart';
@@ -1025,6 +1027,7 @@ class FinampApp extends ConsumerWidget {
     );
     final themeMode = ref.watch(finampSettingsProvider.themeMode);
     final amoledTheme = ref.watch(finampSettingsProvider.amoledTheme);
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
     final locale = ref.watch(finampSettingsProvider.locale);
     final transitionBuilder = MediaQuery.disableAnimationsOf(context)
         ? PageTransitionsTheme(
@@ -1083,45 +1086,61 @@ class FinampApp extends ConsumerWidget {
       initialRoute: SplashScreen.routeName,
       navigatorObservers: [SplitScreenNavigatorObserver(), KeepScreenOnObserver()],
       builder: buildPlayerSplitScreenScaffold,
-      theme: ThemeData(
-        brightness: Brightness.light,
-        colorScheme: getColorScheme(accentColor, Brightness.light, amoledTheme),
-        appBarTheme: const AppBarThemeData(
-          systemOverlayStyle: SystemUiOverlayStyle(
-            statusBarBrightness: Brightness.light,
-            statusBarIconBrightness: Brightness.dark,
-            systemNavigationBarIconBrightness: Brightness.dark,
+      theme: applySlimeInterfaceTheme(
+        ThemeData(
+          brightness: Brightness.light,
+          colorScheme: slimeInterfaceColorScheme(
+            getColorScheme(accentColor, Brightness.light, amoledTheme),
+            interfaceStyle,
+            customAccent: accentColor != null,
+            amoled: amoledTheme,
           ),
+          appBarTheme: const AppBarThemeData(
+            systemOverlayStyle: SystemUiOverlayStyle(
+              statusBarBrightness: Brightness.light,
+              statusBarIconBrightness: Brightness.dark,
+              systemNavigationBarIconBrightness: Brightness.dark,
+            ),
+          ),
+          snackBarTheme: const SnackBarThemeData(
+            //TODO get rid of floating action buttons and re-enable the floating behavior and insetPadding
+            // behavior: SnackBarBehavior.floating,
+            elevation: 10.0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0))),
+            // insetPadding: EdgeInsets.symmetric(
+            //   horizontal: 12.0,
+            //   vertical: 0.0,
+            // ),
+            dismissDirection: DismissDirection.horizontal,
+          ),
+          tooltipTheme: const TooltipThemeData(waitDuration: Duration(milliseconds: 800), preferBelow: false),
+          pageTransitionsTheme: transitionBuilder,
         ),
-        snackBarTheme: const SnackBarThemeData(
-          //TODO get rid of floating action buttons and re-enable the floating behavior and insetPadding
-          // behavior: SnackBarBehavior.floating,
-          elevation: 10.0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0))),
-          // insetPadding: EdgeInsets.symmetric(
-          //   horizontal: 12.0,
-          //   vertical: 0.0,
-          // ),
-          dismissDirection: DismissDirection.horizontal,
-        ),
-        tooltipTheme: const TooltipThemeData(waitDuration: Duration(milliseconds: 800), preferBelow: false),
-        pageTransitionsTheme: transitionBuilder,
+        interfaceStyle,
       ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        colorScheme: getColorScheme(accentColor, Brightness.dark, amoledTheme),
-        snackBarTheme: const SnackBarThemeData(
-          //TODO get rid of floating action buttons and re-enable the floating behavior and insetPadding
-          // behavior: SnackBarBehavior.floating,
-          elevation: 10.0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0))),
-          // insetPadding: EdgeInsets.symmetric(
-          //   horizontal: 12.0,
-          //   vertical: 0.0,
-          // ),
-          dismissDirection: DismissDirection.horizontal,
+      darkTheme: applySlimeInterfaceTheme(
+        ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: slimeInterfaceColorScheme(
+            getColorScheme(accentColor, Brightness.dark, amoledTheme),
+            interfaceStyle,
+            customAccent: accentColor != null,
+            amoled: amoledTheme,
+          ),
+          snackBarTheme: const SnackBarThemeData(
+            //TODO get rid of floating action buttons and re-enable the floating behavior and insetPadding
+            // behavior: SnackBarBehavior.floating,
+            elevation: 10.0,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0))),
+            // insetPadding: EdgeInsets.symmetric(
+            //   horizontal: 12.0,
+            //   vertical: 0.0,
+            // ),
+            dismissDirection: DismissDirection.horizontal,
+          ),
+          pageTransitionsTheme: transitionBuilder,
         ),
-        pageTransitionsTheme: transitionBuilder,
+        interfaceStyle,
       ),
       scrollBehavior: FinampScrollBehavior(),
       themeMode: themeMode,

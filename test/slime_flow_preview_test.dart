@@ -16,13 +16,13 @@ class PreviewScreen extends StatelessWidget {
 
   static final palette = ColorScheme.fromSeed(
     seedColor: const Color(0xff6ceac2),
-    brightness: Brightness.dark,
-  ).copyWith(primary: const Color(0xff83f0c9), secondary: const Color(0xff52b9d5), tertiary: const Color(0xffb58cf5));
+    brightness: const bool.fromEnvironment('SLIME_DARK') ? Brightness.dark : Brightness.light,
+  ).copyWith(primary: const Color(0xff6b9f9c), secondary: const Color(0xff779da9), tertiary: const Color(0xffa5a894));
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorScheme: palette, brightness: Brightness.dark, fontFamily: 'Roboto'),
+    theme: ThemeData(colorScheme: palette, brightness: palette.brightness, fontFamily: 'Roboto'),
     home: Scaffold(
       body: Stack(
         children: [
@@ -38,12 +38,12 @@ class PreviewScreen extends StatelessWidget {
                     children: [
                       const SizedBox(width: 18),
                       const Icon(Icons.keyboard_arrow_down_rounded, size: 30),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('Playing from album', style: TextStyle(fontSize: 12, color: Colors.white70)),
-                            Text('Glass Tides', style: TextStyle(fontSize: 14)),
+                            Text('Playing from album', style: TextStyle(fontSize: 12, color: palette.onSurfaceVariant)),
+                            const Text('Glass Tides', style: TextStyle(fontSize: 14)),
                           ],
                         ),
                       ),
@@ -229,7 +229,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final boundary = GlobalKey();
     final output = Platform.environment['SLIME_PREVIEW_FRAMES'];
-    final count = output == null ? 1 : 96;
+    final count = output == null ? 1 : int.tryParse(Platform.environment['SLIME_FRAME_COUNT'] ?? '') ?? 96;
     for (var i = 0; i < count; i++) {
       await tester.pumpWidget(
         RepaintBoundary(

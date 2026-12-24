@@ -11,6 +11,8 @@ import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/current_album_image_provider.dart';
 import 'package:finamp/services/datetime_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
@@ -44,6 +46,7 @@ class ItemCollectionListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
     final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
     final finampUserHelper = GetIt.instance<FinampUserHelper>();
     final library = finampUserHelper.currentUser?.currentView;
@@ -247,6 +250,12 @@ class ItemCollectionListTile extends ConsumerWidget {
       builder: (context) {
         return Container(
           padding: const EdgeInsets.only(left: 8.0, right: 8.0, top: 6.0),
+          decoration: interfaceStyle == SlimeInterfaceStyle.slimeFlow
+              ? null
+              : BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(interfaceStyle.cornerRadius + 4),
+                ),
           constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
           child: ListTile(
             horizontalTitleGap: TrackListItemTile.defaultTitleGap,
@@ -257,7 +266,11 @@ class ItemCollectionListTile extends ConsumerWidget {
             onTap: onTap,
             leading: AlbumImage(
               item: item,
-              borderRadius: BorderRadius.circular(TrackListItemTile.albumCoverBorderRadius),
+              borderRadius: BorderRadius.circular(
+                interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                    ? TrackListItemTile.albumCoverBorderRadius
+                    : interfaceStyle.cornerRadius,
+              ),
             ),
             title: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
@@ -272,7 +285,11 @@ class ItemCollectionListTile extends ConsumerWidget {
               ),
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(TrackListItemTile.albumCoverBorderRadius),
+              borderRadius: BorderRadius.circular(
+                interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                    ? TrackListItemTile.albumCoverBorderRadius
+                    : interfaceStyle.cornerRadius,
+              ),
             ),
             trailing: Padding(
               padding: const EdgeInsets.only(right: 4.0),

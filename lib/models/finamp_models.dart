@@ -120,6 +120,7 @@ class DefaultSettings {
   // FinampSettings's constructor and Hive's defaultValue.
   static const isOffline = false;
   static const themeMode = ThemeMode.system;
+  static const interfaceStyle = 'rackTerminal';
   static const amoledTheme = false;
   static const Locale? locale = null;
   static const Color? accentColor = null;
@@ -469,6 +470,7 @@ class FinampSettings {
     this.lastUsedPlaybackActionRowPageForQueueMenu = DefaultSettings.lastUsedPlaybackActionRowPageForQueueMenu,
     this.accentColor = DefaultSettings.accentColor,
     this.themeMode = DefaultSettings.themeMode,
+    this.interfaceStyle = DefaultSettings.interfaceStyle,
     this.amoledTheme = DefaultSettings.amoledTheme,
     this.locale = DefaultSettings.locale,
     // !!! Don't touch this default value, it's supposed to be hard coded to run the migration only once
@@ -1018,6 +1020,9 @@ class FinampSettings {
   /// The maximum size we want a queue to reach.  We will not hard-enforce this, but individual items will be trimmed
   /// when adding to queue and we will cancel auto-restore for queues over this size.
   int? playerQueueLimit;
+
+  @HiveField(167, defaultValue: DefaultSettings.interfaceStyle)
+  String interfaceStyle;
 
   static Future<FinampSettings> create() async {
     final downloadLocation = await DownloadLocation.create(

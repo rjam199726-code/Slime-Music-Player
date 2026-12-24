@@ -11,6 +11,8 @@ import 'package:finamp/components/PlayerScreen/player_split_screen_scaffold.dart
 import 'package:finamp/components/PlayerScreen/queue_button.dart';
 import 'package:finamp/components/PlayerScreen/queue_list.dart';
 import 'package:finamp/components/PlayerScreen/slime_flow.dart';
+import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
 import 'package:finamp/components/PlayerScreen/track_name_content.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/global_snackbar.dart';
@@ -182,6 +184,7 @@ class _PlayerScreenContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = PlayerHideableController();
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
 
     final screenOrientation = MediaQuery.orientationOf(context);
     final textScaler = MediaQuery.textScalerOf(context);
@@ -311,7 +314,7 @@ class _PlayerScreenContent extends ConsumerWidget {
               body: Stack(
                 children: [
                   if (ref.watch(finampSettingsProvider.useCoverAsBackground))
-                    Positioned.fill(child: SlimeFlowBackground(palette: Theme.of(context).colorScheme)),
+                    Positioned.fill(child: SlimeInterfaceBackdrop(style: interfaceStyle)),
                   SafeArea(
                     minimum: EdgeInsets.only(top: toolbarHeight),
                     child: LayoutBuilder(
@@ -349,7 +352,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                                     const Spacer(flex: 4),
                                     TrackNameContent(controller),
                                     const Spacer(flex: 4),
-                                    ControlArea(controller),
+                                    SlimeInterfaceControlPanel(style: interfaceStyle, child: ControlArea(controller)),
                                     if (controller.shouldShow(PlayerHideable.bottomActions)) const Spacer(flex: 10),
                                     if (controller.shouldShow(PlayerHideable.bottomActions))
                                       _buildBottomActions(
@@ -376,7 +379,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                               showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
                             ),
                             details: TrackNameContent(controller),
-                            controls: ControlArea(controller),
+                            controls: SlimeInterfaceControlPanel(style: interfaceStyle, child: ControlArea(controller)),
                             actions: controller.shouldShow(PlayerHideable.bottomActions)
                                 ? _buildBottomActions(
                                     context,

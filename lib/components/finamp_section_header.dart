@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -37,6 +39,7 @@ class FinampSectionHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
     final hoverTargetPadding = EdgeInsets.only(left: 8.0, right: 4.0);
     final hoverPadding = EdgeInsets.only(
       left: min(hoverTargetPadding.left, headerPadding.left),
@@ -105,6 +108,18 @@ class FinampSectionHeader extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              if (interfaceStyle != SlimeInterfaceStyle.slimeFlow) ...[
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: Icon(
+                                    interfaceStyle == SlimeInterfaceStyle.rackTerminal
+                                        ? Icons.view_week_outlined
+                                        : Icons.album_outlined,
+                                    size: 18,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                              ],
                               Flexible(
                                 child: Text(
                                   title,

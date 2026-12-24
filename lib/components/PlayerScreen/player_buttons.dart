@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:finamp/components/PlayerScreen/player_buttons_loop_mode.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons_playback_order.dart';
 import 'package:finamp/components/PlayerScreen/slime_flow.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/components/Shortcuts/global_shortcut_manager.dart';
 import 'package:finamp/components/Shortcuts/music_control_shortcuts.dart';
 import 'package:finamp/components/audio_fade_progress_visualizer_container.dart';
@@ -141,7 +143,7 @@ class PlayerButtons extends ConsumerWidget {
   }
 }
 
-class _RoundedIconButton extends StatelessWidget {
+class _RoundedIconButton extends ConsumerWidget {
   const _RoundedIconButton({
     required this.icon,
     required this.label,
@@ -182,8 +184,10 @@ class _RoundedIconButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final actualBorderRadius = borderRadius ?? BorderRadius.circular(height);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(slimeInterfaceStyleProvider);
+    final actualBorderRadius =
+        borderRadius ?? BorderRadius.circular(style == SlimeInterfaceStyle.slimeFlow ? height : style.cornerRadius + 4);
     final actualIcon = icon is Icon ? _addDropShadow(icon as Icon, context) : icon;
     final button = SlimeFlowPlaySurface(size: width, borderRadius: actualBorderRadius, onTap: onTap, child: actualIcon);
 

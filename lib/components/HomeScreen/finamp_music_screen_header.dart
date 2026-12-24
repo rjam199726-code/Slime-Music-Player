@@ -22,6 +22,8 @@ import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/music_providers.dart';
 import 'package:finamp/utils/platform_helper.dart';
 import 'package:flutter/material.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:get_it/get_it.dart';
@@ -78,6 +80,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
   Widget build(BuildContext context, WidgetRef ref) {
     Timer? debounce;
 
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
     final activeTabBackgroundColor = ColorScheme.of(context).primaryContainer;
     final inactiveTabBackgroundColor = ColorScheme.of(context).surface;
     Color activeTabTextColor = AtContrast.getContrastiveTintedTextColor(onBackground: activeTabBackgroundColor);
@@ -133,7 +136,9 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                     shadowColor: Theme.brightnessOf(context) == Brightness.dark
                         ? Colors.transparent
                         : Theme.of(context).colorScheme.shadow.withValues(alpha: 0.4),
-                    color: Theme.brightnessOf(context) == Brightness.dark
+                    color: interfaceStyle != SlimeInterfaceStyle.slimeFlow
+                        ? ColorScheme.of(context).surfaceContainerLow
+                        : Theme.brightnessOf(context) == Brightness.dark
                         ? Color.alphaBlend(
                             // only use primary accent if Finamp icon is guaranteed to look nice on it
                             // otherwise use a static dark blue background
@@ -144,9 +149,9 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                                 : Color(0xff000e2e),
                             ColorScheme.of(context).surface,
                           )
-                        : Colors.white,
+                        : ColorScheme.of(context).surfaceContainerLow,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(12.0),
+                      borderRadius: BorderRadiusGeometry.circular(interfaceStyle.cornerRadius + 4),
                       side: Theme.brightnessOf(context) == Brightness.dark
                           ? BorderSide(color: ColorScheme.of(context).outline.withValues(alpha: 0.3), width: 0.5)
                           : BorderSide.none,
@@ -375,9 +380,12 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
         if (!backButtonInsteadOfTabs)
           TabBar(
             controller: tabController,
-            indicator: BoxDecoration(borderRadius: BorderRadius.circular(8.0), color: activeTabBackgroundColor),
+            indicator: BoxDecoration(
+              borderRadius: BorderRadius.circular(interfaceStyle.cornerRadius),
+              color: activeTabBackgroundColor,
+            ),
             indicatorPadding: EdgeInsets.zero,
-            splashBorderRadius: BorderRadius.circular(8.0),
+            splashBorderRadius: BorderRadius.circular(interfaceStyle.cornerRadius),
             labelColor: activeTabTextColor,
             // unselectedLabelColor: Colors.red, //!!! the label color is specified below, along with the font
             labelPadding: EdgeInsets.symmetric(horizontal: 4.0),

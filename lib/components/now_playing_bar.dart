@@ -1,3 +1,4 @@
+import 'package:finamp/services/slime_interface_style_provider.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -68,6 +69,7 @@ class NowPlayingBar extends ConsumerWidget {
 
   Widget buildLoadingQueueBar(WidgetRef ref, SavedQueueState state) {
     assert(state.isRestoring);
+    final barRadius = BorderRadius.circular(ref.watch(slimeInterfaceStyleProvider).cornerRadius + 4);
     final progressBackgroundColor = getProgressBackgroundColor(ref).withValues(alpha: 0.5);
     var context = ref.context;
     final queueService = GetIt.instance<QueueService>();
@@ -100,7 +102,7 @@ class NowPlayingBar extends ConsumerWidget {
               shadowColor: ColorScheme.of(
                 context,
               ).primary.withValues(alpha: Theme.brightnessOf(context) == Brightness.light ? 0.75 : 0.3),
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: barRadius,
               clipBehavior: Clip.antiAlias,
               color: Theme.brightnessOf(context) == Brightness.dark
                   ? IconTheme.of(context).color!.withValues(alpha: 0.1)
@@ -114,7 +116,7 @@ class NowPlayingBar extends ConsumerWidget {
                   clipBehavior: Clip.antiAlias,
                   decoration: ShapeDecoration(
                     color: progressBackgroundColor,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                    shape: RoundedRectangleBorder(borderRadius: barRadius),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -181,6 +183,7 @@ class NowPlayingBar extends ConsumerWidget {
   }
 
   Widget buildNowPlayingBar(WidgetRef ref, FinampQueueItem currentTrack) {
+    final barRadius = BorderRadius.circular(ref.watch(slimeInterfaceStyleProvider).cornerRadius + 4);
     final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
     final queueService = GetIt.instance<QueueService>();
 
@@ -243,7 +246,7 @@ class NowPlayingBar extends ConsumerWidget {
                   shadowColor: ColorScheme.of(
                     context,
                   ).primary.withValues(alpha: Theme.brightnessOf(context) == Brightness.light ? 0.75 : 0.3),
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: barRadius,
                   clipBehavior: Clip.antiAlias,
                   color: Theme.brightnessOf(context) == Brightness.dark
                       ? IconTheme.of(context).color!.withValues(alpha: 0.1)
@@ -259,7 +262,7 @@ class NowPlayingBar extends ConsumerWidget {
                     clipBehavior: Clip.antiAlias,
                     decoration: ShapeDecoration(
                       color: remainingPartBackgroundColor,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                      shape: RoundedRectangleBorder(borderRadius: barRadius),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
