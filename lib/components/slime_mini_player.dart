@@ -1,4 +1,3 @@
-import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
 import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter/material.dart';
 
@@ -84,7 +83,6 @@ class SlimeMiniPlayer extends StatelessWidget {
                 next,
               ],
             ),
-            if (!rack) const SlimeTapeReels(),
             if (showProgress)
               StreamBuilder<Duration>(
                 stream: position,
