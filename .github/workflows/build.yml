@@ -36,6 +36,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Test mini-player layouts
+        run: flutter test --no-pub test/slime_mini_player_test.dart
+
       - name: Build debug APK
         run: flutter build apk --debug --no-pub
 
