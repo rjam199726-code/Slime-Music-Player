@@ -185,7 +185,6 @@ class _PlayerScreenContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final controller = PlayerHideableController();
     final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
 
     final screenOrientation = MediaQuery.orientationOf(context);
@@ -326,7 +325,8 @@ class _PlayerScreenContent extends ConsumerWidget {
                     minimum: EdgeInsets.only(top: toolbarHeight),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        controller.setSize(Size(constraints.maxWidth, constraints.maxHeight), screenOrientation, ref);
+                        final controller = PlayerHideableController()
+                          ..setSize(Size(constraints.maxWidth, constraints.maxHeight), screenOrientation, ref);
                         if (controller.useLandscape) {
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
