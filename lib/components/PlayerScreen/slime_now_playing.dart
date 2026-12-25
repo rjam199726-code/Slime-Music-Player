@@ -3,7 +3,6 @@ export 'slime_now_playing_layout.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons_more.dart';
 import 'package:finamp/components/PlayerScreen/progress_slider.dart';
-import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
 import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/screens/player_screen.dart';
 import 'package:finamp/services/queue_service.dart';
@@ -96,23 +95,10 @@ class SlimeNowPlayingControls extends StatelessWidget {
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (rack && progress != null) progress,
+        if (progress != null) ...[progress, const SizedBox(height: 10)],
         transport,
-        if (!rack && progress != null) ...[const SizedBox(height: 10), progress],
       ],
     );
-    if (rack) return controls;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [const SlimeTapeReels(), const SizedBox(height: 8), controls],
-      ),
-    );
+    return controls;
   }
 }
