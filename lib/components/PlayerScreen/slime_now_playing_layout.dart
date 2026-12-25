@@ -28,13 +28,13 @@ class SlimeNowPlayingLayout extends StatelessWidget {
       final horizontal = rack ? 24.0 : 32.0;
       final contentWidth = math.min(480.0, math.max(0.0, constraints.maxWidth - horizontal * 2));
       final cover = SizedBox.square(
-        dimension: math.min(contentWidth * (rack ? 0.92 : 0.86), compact ? 300.0 : 400.0),
+        dimension: math.min(contentWidth * (rack ? 0.90 : 0.94), compact ? 300.0 : 400.0),
         child: artwork,
       );
       final content = <Widget>[
-        if (!rack) ...[details, const SizedBox(height: 12)],
         Center(child: cover),
-        if (rack) ...[const SizedBox(height: 18), details],
+        const SizedBox(height: 18),
+        details,
         const SizedBox(height: 12),
         controls,
         if (actions != null) ...[const SizedBox(height: 8), actions!],
@@ -49,13 +49,13 @@ class SlimeNowPlayingLayout extends StatelessWidget {
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (!rack) ...[details, const SizedBox(height: 16)],
                     Flexible(
                       child: Center(
                         child: FittedBox(fit: BoxFit.scaleDown, child: cover),
                       ),
                     ),
-                    if (rack) ...[const SizedBox(height: 18), details],
+                    const SizedBox(height: 18),
+                    details,
                     const SizedBox(height: 12),
                     controls,
                     if (actions != null) ...[const SizedBox(height: 8), actions!],

@@ -32,9 +32,26 @@ private const val REPEAT = "finamp.widget.REPEAT"
 class FinampWidget : HomeWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray, data: SharedPreferences) {
         val playing = data.getBoolean("playing", false)
-        val views = RemoteViews(context.packageName, R.layout.fw_widget)
+        val style = data.getString("interfaceStyle", "rackTerminal")
+        val dark = data.getBoolean("dark", true)
+        val views = RemoteViews(context.packageName, layoutFor(style))
+        val palette = paletteFor(style, dark)
+        if (style == "rackTerminal" || style == "cassetteRoom") {
+            val background = when (style) {
+                "rackTerminal" -> if (dark) R.drawable.fw_rack_dark else R.drawable.fw_rack_light
+                else -> if (dark) R.drawable.fw_cassette_dark else R.drawable.fw_cassette_light
+            }
+            views.setInt(android.R.id.background, "setBackgroundResource", background)
+            views.setTextColor(R.id.title, palette.ink)
+            views.setTextColor(R.id.style_label, palette.accent)
+            for (id in intArrayOf(R.id.shuffle, R.id.prev, R.id.play, R.id.next, R.id.repeat)) {
+                views.setInt(id, "setColorFilter", palette.ink)
+            }
+        }
         views.setTextViewText(R.id.title, data.getString("title", "Finamp"))
-        val art = data.getString("art", null)?.let { load(context, Uri.parse(it)) }
+        val art = data.getString("art", null)?.let {
+            load(context, Uri.parse(it), when (style) { "rackTerminal" -> 4f; "cassetteRoom" -> 18f; else -> 55f })
+        }
         if (art != null) views.setImageViewBitmap(R.id.art, art)
         else views.setImageViewResource(R.id.art, R.drawable.fw_dragon)
         views.setImageViewResource(R.id.play, if (playing) R.drawable.fw_pause else R.drawable.fw_play)
@@ -50,7 +67,7 @@ class FinampWidget : HomeWidgetProvider() {
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             views.setOnClickPendingIntent(R.id.art, PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE))
         }
-        state = data.all.toMap()
+        state = data.all.toMap() + mapOf("interfaceStyle" to style, "dark" to dark)
         views.setImageViewIcon(R.id.bar, Icon.createWithBitmap(drawBar(context, manager, ids)))
         manager.updateAppWidget(ids, views)
         handler.removeCallbacksAndMessages(null)
@@ -90,10 +107,25 @@ class FinampWidget : HomeWidgetProvider() {
     }
 
     private class Wave(val color: Int, val height: Double, val spread: Double, val speed: Double)
+    private data class Palette(val ink: Int, val accent: Int, val track: Int)
 
     companion object {
         private val handler = Handler(Looper.getMainLooper())
         private var state: Map<String, Any?> = emptyMap()
+
+        private fun layoutFor(style: String?): Int = when (style) {
+            "rackTerminal" -> R.layout.fw_widget_rack
+            "cassetteRoom" -> R.layout.fw_widget_cassette
+            else -> R.layout.fw_widget
+        }
+
+        private fun paletteFor(style: String?, dark: Boolean): Palette = when (style) {
+            "rackTerminal" -> if (dark) Palette(0xFFE7F5E8.toInt(), 0xFF83DFBA.toInt(), 0xFF405C46.toInt())
+                else Palette(0xFF1D3125.toInt(), 0xFF24634E.toInt(), 0xFFB5CBB9.toInt())
+            "cassetteRoom" -> if (dark) Palette(0xFFFFF0DF.toInt(), 0xFFF5A371.toInt(), 0xFF604838.toInt())
+                else Palette(0xFF38281F.toInt(), 0xFF984625.toInt(), 0xFFD2BCA4.toInt())
+            else -> Palette(0xFFF5F5F5.toInt(), 0xFFFFFFFF.toInt(), 0xFF3D3D3D.toInt())
+        }
 
         // Redraws only the progress bar, about 15 times a second, while the screen is on
         private fun tick(context: Context) {
@@ -102,7 +134,7 @@ class FinampWidget : HomeWidgetProvider() {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(ComponentName(context, FinampWidget::class.java))
                 if (ids.isEmpty()) return
-                val views = RemoteViews(context.packageName, R.layout.fw_widget)
+                val views = RemoteViews(context.packageName, layoutFor(state["interfaceStyle"] as? String))
                 views.setImageViewIcon(R.id.bar, Icon.createWithBitmap(drawBar(context, manager, ids)))
                 manager.partiallyUpdateAppWidget(ids, views)
             }
@@ -125,14 +157,15 @@ class FinampWidget : HomeWidgetProvider() {
             val bitmap = Bitmap.createBitmap(width.toInt(), height.toInt(), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val palette = paletteFor(state["interfaceStyle"] as? String, state["dark"] == true)
             val radius = 5 * dp
             val middle = height / 2
             val knob = radius + (width - 2 * radius) * played
 
             paint.strokeWidth = 2 * dp
-            paint.color = 0xFF3D3D3D.toInt()
+            paint.color = palette.track
             canvas.drawLine(knob, middle, width - radius, middle, paint)
-            paint.color = 0xFFFFFFFF.toInt()
+            paint.color = palette.accent
             canvas.drawLine(radius, middle, knob, middle, paint)
 
             // Three layered swells that shrink to nothing before reaching the dot
@@ -141,9 +174,9 @@ class FinampWidget : HomeWidgetProvider() {
             if (playing && end > radius) {
                 // color, height in dp, width of the humps, speed (negative flows the other way)
                 val layers = listOf(
-                    Wave(0xFF5C5C5C.toInt(), 8.0, 13.0, 2.6),
-                    Wave(0xFF9E9E9E.toInt(), 6.5, 9.0, -3.4),
-                    Wave(0xFFE0E0E0.toInt(), 4.5, 7.0, 4.3)
+                    Wave(palette.track, 8.0, 13.0, 2.6),
+                    Wave(palette.accent, 6.5, 9.0, -3.4),
+                    Wave(palette.ink, 4.5, 7.0, 4.3)
                 )
                 for (layer in layers) {
                     paint.color = layer.color
@@ -162,26 +195,25 @@ class FinampWidget : HomeWidgetProvider() {
                     canvas.drawPath(wave, paint)
                 }
             }
-            // White ring with a black center
-            paint.color = 0xFFFFFFFF.toInt()
+            paint.color = palette.ink
             canvas.drawCircle(knob, middle, radius, paint)
-            paint.color = 0xFF161616.toInt()
+            paint.color = palette.track
             canvas.drawCircle(knob, middle, radius - 1.5f * dp, paint)
             return bitmap
         }
     }
 
-    private fun round(source: Bitmap): Bitmap {
+    private fun round(source: Bitmap, radius: Float): Bitmap {
         val out = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-        Canvas(out).drawRoundRect(0f, 0f, 256f, 256f, 55f, 55f, paint)
+        Canvas(out).drawRoundRect(0f, 0f, 256f, 256f, radius, radius, paint)
         return out
     }
 
     // Shrinks the cover so it fits within widget memory limits
-    private fun load(context: Context, uri: Uri): Bitmap? = try {
+    private fun load(context: Context, uri: Uri, radius: Float): Bitmap? = try {
         context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-            ?.let { round(Bitmap.createScaledBitmap(it, 256, 256, true)) }
+            ?.let { round(Bitmap.createScaledBitmap(it, 256, 256, true), radius) }
     } catch (e: Exception) { null }
 }

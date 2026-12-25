@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fw_rack_dark" android:padding="6dp" android:orientation="horizontal">
+    <ImageView android:id="@+id/art" android:layout_width="64dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/fw_dragon" android:contentDescription="Album art" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:paddingStart="8dp">
+        <TextView android:id="@+id/style_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="monospace" android:letterSpacing="0.12" android:textSize="9sp" android:textColor="#83DFBA" android:text="NOW PLAYING" />
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:textColor="#E7F5E8" android:textSize="13sp" android:textStyle="bold" android:text="Slime" />
+        <ImageView android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="16dp" android:scaleType="fitXY" android:contentDescription="Song progress" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <ImageButton android:id="@+id/shuffle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@android:color/transparent" android:scaleType="fitCenter" android:padding="4dp" android:src="@drawable/fw_shuffle_off" android:contentDescription="Shuffle" />
+            <ImageButton android:id="@+id/prev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@android:color/transparent" android:scaleType="fitCenter" android:padding="4dp" android:src="@drawable/fw_prev" android:contentDescription="Previous" />
+            <ImageButton android:id="@+id/play" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@android:color/transparent" android:scaleType="fitCenter" android:padding="4dp" android:src="@drawable/fw_play" android:contentDescription="Play or pause" />
+            <ImageButton android:id="@+id/next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@android:color/transparent" android:scaleType="fitCenter" android:padding="4dp" android:src="@drawable/fw_next" android:contentDescription="Next" />
+            <ImageButton android:id="@+id/repeat" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@android:color/transparent" android:scaleType="fitCenter" android:padding="4dp" android:src="@drawable/fw_repeat_off" android:contentDescription="Repeat" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

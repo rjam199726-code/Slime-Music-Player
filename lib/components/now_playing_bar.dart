@@ -1,4 +1,6 @@
 import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/components/slime_mini_player.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -69,7 +71,8 @@ class NowPlayingBar extends ConsumerWidget {
 
   Widget buildLoadingQueueBar(WidgetRef ref, SavedQueueState state) {
     assert(state.isRestoring);
-    final barRadius = BorderRadius.circular(ref.watch(slimeInterfaceStyleProvider).cornerRadius + 4);
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
+    final barRadius = BorderRadius.circular(interfaceStyle.cornerRadius + 4);
     final progressBackgroundColor = getProgressBackgroundColor(ref).withValues(alpha: 0.5);
     var context = ref.context;
     final queueService = GetIt.instance<QueueService>();
@@ -242,7 +245,30 @@ class NowPlayingBar extends ConsumerWidget {
                   }
                   return false;
                 },
-                child: Material(
+                child: interfaceStyle != SlimeInterfaceStyle.slimeFlow
+                    ? SlimeMiniPlayer(
+                        style: interfaceStyle,
+                        artwork: AlbumImage(
+                          imageListenable: currentAlbumImageProvider,
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        title: currentTrack.item.title,
+                        artist: processArtist(currentTrack.item.artist, context),
+                        position: AudioService.position,
+                        duration: currentTrack.item.duration,
+                        showProgress: ref.watch(finampSettingsProvider.showProgressOnNowPlayingBar),
+                        play: IconButton(
+                          tooltip: AppLocalizations.of(context)!.togglePlaybackButtonTooltip,
+                          onPressed: () => audioHandler.togglePlayback(),
+                          icon: PlayerButtons.buildPlayPauseIcon(ref, shadow: false),
+                        ),
+                        next: IconButton(
+                          tooltip: AppLocalizations.of(context)!.skipToNextTrackButtonTooltip,
+                          onPressed: () => audioHandler.skipToNext(),
+                          icon: const Icon(Icons.skip_next),
+                        ),
+                      )
+                    : Material(
                   shadowColor: ColorScheme.of(
                     context,
                   ).primary.withValues(alpha: Theme.brightnessOf(context) == Brightness.light ? 0.75 : 0.3),

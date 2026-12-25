@@ -368,6 +368,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                                       _buildBottomActions(
                                         context,
                                         controller,
+                                        interfaceStyle: interfaceStyle,
                                         isLyricsLoading: isLyricsLoading,
                                         isLyricsAvailable: isLyricsAvailable,
                                       ),
@@ -392,6 +393,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                                   ? _buildBottomActions(
                                       context,
                                       controller,
+                                      interfaceStyle: interfaceStyle,
                                       isLyricsLoading: isLyricsLoading,
                                       isLyricsAvailable: isLyricsAvailable,
                                     )
@@ -467,6 +469,7 @@ class _PlayerScreenContent extends ConsumerWidget {
   Widget _buildBottomActions(
     BuildContext context,
     PlayerHideableController controller, {
+    SlimeInterfaceStyle interfaceStyle = SlimeInterfaceStyle.slimeFlow,
     bool isLyricsLoading = true,
     bool isLyricsAvailable = false,
   }) {
@@ -476,6 +479,18 @@ class _PlayerScreenContent extends ConsumerWidget {
       } else {
         return TablerIcons.microphone_2;
       }
+    }
+
+    Widget frame(Widget child) {
+      if (interfaceStyle == SlimeInterfaceStyle.slimeFlow) return child;
+      final colors = Theme.of(context).colorScheme;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.outlineVariant),
+          borderRadius: BorderRadius.circular(interfaceStyle == SlimeInterfaceStyle.rackTerminal ? 4 : 18),
+        ),
+        child: child,
+      );
     }
 
     return Row(
@@ -489,34 +504,38 @@ class _PlayerScreenContent extends ConsumerWidget {
             children: [
               Flexible(
                 fit: FlexFit.tight,
-                child: SimpleButton(
-                  text: AppLocalizations.of(context)!.outputMenuButtonTitle,
-                  icon: TablerIcons.device_speaker,
-                  onPressed: () async {
-                    await showOutputMenu(context: context);
-                  },
-                  onPressedSecondary: () async {
-                    final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
-                    await audioHandler.openBluetoothSettings();
-                  },
+                child: frame(
+                  SimpleButton(
+                    text: AppLocalizations.of(context)!.outputMenuButtonTitle,
+                    icon: TablerIcons.device_speaker,
+                    onPressed: () async {
+                      await showOutputMenu(context: context);
+                    },
+                    onPressedSecondary: () async {
+                      final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
+                      await audioHandler.openBluetoothSettings();
+                    },
+                  ),
                 ),
               ),
-              const Flexible(fit: FlexFit.tight, child: QueueButton()),
+              Flexible(fit: FlexFit.tight, child: frame(const QueueButton())),
               Flexible(
                 fit: FlexFit.tight,
-                child: SimpleButton(
-                  inactive: !isLyricsAvailable,
-                  text: AppLocalizations.of(context)!.lyricsScreenButtonTitle,
-                  icon: getLyricsIcon(),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      _buildSlideRouteTransition(
-                        playerScreen,
-                        const LyricsScreen(),
-                        routeSettings: const RouteSettings(name: LyricsScreen.routeName),
-                      ),
-                    );
-                  },
+                child: frame(
+                  SimpleButton(
+                    inactive: !isLyricsAvailable,
+                    text: AppLocalizations.of(context)!.lyricsScreenButtonTitle,
+                    icon: getLyricsIcon(),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        _buildSlideRouteTransition(
+                          playerScreen,
+                          const LyricsScreen(),
+                          routeSettings: const RouteSettings(name: LyricsScreen.routeName),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ],

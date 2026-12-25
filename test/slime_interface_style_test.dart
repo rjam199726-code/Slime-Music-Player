@@ -1,12 +1,45 @@
 import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
 import 'package:finamp/components/PlayerScreen/slime_now_playing_layout.dart';
 import 'package:finamp/components/MusicScreen/slime_list_surface.dart';
+import 'package:finamp/components/slime_mini_player.dart';
 import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/theme/slime_interface_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('mini-player shows the selected deck and keeps its controls usable', (tester) async {
+    for (final style in [SlimeInterfaceStyle.rackTerminal, SlimeInterfaceStyle.cassetteRoom]) {
+      var played = false;
+      var skipped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: applySlimeInterfaceTheme(ThemeData(), style),
+          home: Scaffold(
+            body: SlimeMiniPlayer(
+              style: style,
+              artwork: const ColoredBox(color: Colors.blue),
+              title: 'Track',
+              artist: 'Artist',
+              play: IconButton(onPressed: () => played = true, icon: const Icon(Icons.play_arrow)),
+              next: IconButton(onPressed: () => skipped = true, icon: const Icon(Icons.skip_next)),
+              position: Stream.value(const Duration(seconds: 30)),
+              duration: const Duration(seconds: 60),
+              showProgress: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text(style == SlimeInterfaceStyle.rackTerminal ? 'NOW PLAYING' : 'ON THE DECK'), findsOneWidget);
+      expect(find.byType(SlimeTapeReels), style == SlimeInterfaceStyle.cassetteRoom ? findsOneWidget : findsNothing);
+      await tester.tap(find.byIcon(Icons.play_arrow));
+      await tester.tap(find.byIcon(Icons.skip_next));
+      expect(played && skipped, isTrue);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('library rows paint on Material and remain tappable in every style', (tester) async {
     for (final style in SlimeInterfaceStyle.values) {
       var tapped = false;
@@ -28,7 +61,7 @@ void main() {
     }
   });
 
-  testWidgets('player styles arrange artwork and details differently', (tester) async {
+  testWidgets('player styles keep artwork centered above details', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -50,7 +83,7 @@ void main() {
       final details = tester.getRect(find.byKey(const ValueKey('details')));
       expect(art.center.dx, closeTo(200, 1));
       expect(art.width, closeTo(art.height, 1));
-      expect(style == SlimeInterfaceStyle.rackTerminal ? details.top > art.bottom : details.bottom < art.top, isTrue);
+      expect(details.top, greaterThan(art.bottom));
       expect(tester.takeException(), isNull);
     }
   });
@@ -107,7 +140,7 @@ void main() {
                 dimension: 200,
                 child: SlimeInterfaceArtworkFrame(
                   style: style,
-                  child: const ColoredBox(color: Colors.blue),
+                  child: const ColoredBox(key: ValueKey('cover'), color: Colors.blue),
                 ),
               ),
             ),
@@ -115,7 +148,9 @@ void main() {
         ),
       );
       expect(find.byType(SlimeInterfaceArtworkFrame), findsOneWidget);
-      expect(tester.getSize(find.byType(ColoredBox).last).width, tester.getSize(find.byType(ColoredBox).last).height);
+      expect(find.byType(SlimeTapeReels), style == SlimeInterfaceStyle.cassetteRoom ? findsOneWidget : findsNothing);
+      final size = tester.getSize(find.byKey(const ValueKey('cover')));
+      expect(size.width, size.height);
     }
   });
 }

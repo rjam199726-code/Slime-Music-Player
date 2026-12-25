@@ -3,6 +3,7 @@ export 'slime_now_playing_layout.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons_more.dart';
 import 'package:finamp/components/PlayerScreen/progress_slider.dart';
+import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
 import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/screens/player_screen.dart';
 import 'package:finamp/services/queue_service.dart';
@@ -25,14 +26,14 @@ class SlimeNowPlayingDetails extends ConsumerWidget {
       track.item.title,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      textAlign: rack ? TextAlign.start : TextAlign.center,
+      textAlign: TextAlign.center,
       style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, fontFamily: rack ? 'monospace' : 'serif'),
     );
     final artist = Text(
       track.item.artist ?? '',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      textAlign: rack ? TextAlign.start : TextAlign.center,
+      textAlign: TextAlign.center,
       style: text.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
     final favorite = FavoriteButton(item: track.baseItem, inPlayer: true);
@@ -41,30 +42,30 @@ class SlimeNowPlayingDetails extends ConsumerWidget {
       queueItem: track,
       showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
     );
-    if (rack) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, artist]),
-              ),
-              favorite,
-              menu,
-            ],
-          ),
-        ],
-      );
-    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        Text(
+          rack ? 'NOW PLAYING' : 'ON THE DECK',
+          style: text.labelSmall?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            letterSpacing: 2,
+            fontFamily: rack ? 'monospace' : null,
+          ),
+        ),
+        const SizedBox(height: 5),
         title,
         const SizedBox(height: 3),
-        artist,
+        if (track.item.album != null && track.item.album!.isNotEmpty)
+          Text(
+            '${track.item.artist ?? ''} · ${track.item.album}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          )
+        else
+          artist,
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [favorite, menu]),
       ],
     );
@@ -80,14 +81,38 @@ class SlimeNowPlayingControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final rack = style == SlimeInterfaceStyle.rackTerminal;
     final progress = controller.shouldShow(PlayerHideable.progressSlider) ? const ProgressSlider() : null;
-    final transport = PlayerButtons(controller);
-    return Column(
+    final colors = Theme.of(context).colorScheme;
+    final transport = IconButtonTheme(
+      data: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rack ? 4 : 18)),
+          side: BorderSide(color: colors.outlineVariant),
+          backgroundColor: colors.surfaceContainerLow,
+          foregroundColor: colors.onSurface,
+        ),
+      ),
+      child: PlayerButtons(controller),
+    );
+    final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (rack && progress != null) progress,
         transport,
-        if (!rack && progress != null) ...[const SizedBox(height: 6), progress],
+        if (!rack && progress != null) ...[const SizedBox(height: 10), progress],
       ],
+    );
+    if (rack) return controls;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [const SlimeTapeReels(), const SizedBox(height: 8), controls],
+      ),
     );
   }
 }

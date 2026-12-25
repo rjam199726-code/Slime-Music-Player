@@ -7,6 +7,8 @@ import 'package:finamp/services/album_image_provider.dart';
 import 'package:finamp/services/current_album_image_provider.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/queue_service.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter/material.dart' hide Image;
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +55,11 @@ class PlayerScreenTheme extends StatelessWidget {
             final base = itemToPrecache.baseItem;
             ref.listen(finampThemeProvider(ThemeInfo(base, useLargeImage: true)), (_, _) {});
           }
-          var theme = Theme.of(context).withColorScheme(ref.watch(localThemeProvider));
+          final style = ref.watch(slimeInterfaceStyleProvider);
+          // The selected interface owns its palette. Slime Flow retains album colors.
+          var theme = style == SlimeInterfaceStyle.slimeFlow
+              ? Theme.of(context).withColorScheme(ref.watch(localThemeProvider))
+              : Theme.of(context);
           if (themeOverride != null) {
             theme = themeOverride!(theme);
           }
