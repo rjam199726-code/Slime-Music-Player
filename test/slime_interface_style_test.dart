@@ -1,11 +1,33 @@
 import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
 import 'package:finamp/components/PlayerScreen/slime_now_playing_layout.dart';
+import 'package:finamp/components/MusicScreen/slime_list_surface.dart';
 import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/theme/slime_interface_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('library rows paint on Material and remain tappable in every style', (tester) async {
+    for (final style in SlimeInterfaceStyle.values) {
+      var tapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SlimeListSurface(
+              style: style,
+              child: ListTile(title: const Text('Album'), onTap: () => tapped = true),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Album'));
+      await tester.pump();
+      expect(tapped, isTrue);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('player styles arrange artwork and details differently', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;

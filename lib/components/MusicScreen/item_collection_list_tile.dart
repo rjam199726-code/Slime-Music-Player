@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:finamp/components/AlbumScreen/downloaded_indicator.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/album_image.dart';
+import 'package:finamp/components/MusicScreen/slime_list_surface.dart';
 import 'package:finamp/components/favorite_button.dart';
 import 'package:finamp/components/print_duration.dart';
 import 'package:finamp/l10n/app_localizations.dart';
@@ -250,67 +251,64 @@ class ItemCollectionListTile extends ConsumerWidget {
       builder: (context) {
         return Container(
           padding: const EdgeInsets.only(left: 8.0, right: 8.0, top: 6.0),
-          decoration: interfaceStyle == SlimeInterfaceStyle.slimeFlow
-              ? null
-              : BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(interfaceStyle.cornerRadius + 4),
-                ),
           constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
-          child: ListTile(
-            horizontalTitleGap: TrackListItemTile.defaultTitleGap,
-            textColor: Theme.of(context).textTheme.bodyLarge?.color,
-            visualDensity: const VisualDensity(horizontal: 0.0, vertical: 1.0),
-            minVerticalPadding: 0.0,
-            contentPadding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
-            onTap: onTap,
-            leading: AlbumImage(
-              item: item,
-              borderRadius: BorderRadius.circular(
-                interfaceStyle == SlimeInterfaceStyle.slimeFlow
-                    ? TrackListItemTile.albumCoverBorderRadius
-                    : interfaceStyle.cornerRadius,
+          child: SlimeListSurface(
+            style: interfaceStyle,
+            child: ListTile(
+              horizontalTitleGap: TrackListItemTile.defaultTitleGap,
+              textColor: Theme.of(context).textTheme.bodyLarge?.color,
+              visualDensity: const VisualDensity(horizontal: 0.0, vertical: 1.0),
+              minVerticalPadding: 0.0,
+              contentPadding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
+              onTap: onTap,
+              leading: AlbumImage(
+                item: item,
+                borderRadius: BorderRadius.circular(
+                  interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                      ? TrackListItemTile.albumCoverBorderRadius
+                      : interfaceStyle.cornerRadius,
+                ),
               ),
-            ),
-            title: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Flexible(fit: FlexFit.loose, flex: 3, child: titleText),
-                  if (showSubtitle) Flexible(fit: FlexFit.loose, flex: 2, child: subtitleText),
-                ],
+              title: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: TrackListItemTile.defaultTileHeight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Flexible(fit: FlexFit.loose, flex: 3, child: titleText),
+                    if (showSubtitle) Flexible(fit: FlexFit.loose, flex: 2, child: subtitleText),
+                  ],
+                ),
               ),
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                interfaceStyle == SlimeInterfaceStyle.slimeFlow
-                    ? TrackListItemTile.albumCoverBorderRadius
-                    : interfaceStyle.cornerRadius,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                      ? TrackListItemTile.albumCoverBorderRadius
+                      : interfaceStyle.cornerRadius,
+                ),
               ),
-            ),
-            trailing: Padding(
-              padding: const EdgeInsets.only(right: 4.0),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if ((itemType == BaseItemDtoType.artist
-                          ? jellyfinApiHelper.selectedMixArtists
-                          : (itemType == BaseItemDtoType.genre)
-                          ? jellyfinApiHelper.selectedMixGenres
-                          : jellyfinApiHelper.selectedMixAlbums)
-                      .contains(item))
-                    const Icon(Icons.explore),
-                  FavoriteButton(
-                    item: item,
-                    onlyIfFav: true,
-                    showFavoriteIconOnlyWhenFilterDisabled: showFavoriteIconOnlyWhenFilterDisabled,
-                  ),
-                ],
+              trailing: Padding(
+                padding: const EdgeInsets.only(right: 4.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if ((itemType == BaseItemDtoType.artist
+                            ? jellyfinApiHelper.selectedMixArtists
+                            : (itemType == BaseItemDtoType.genre)
+                            ? jellyfinApiHelper.selectedMixGenres
+                            : jellyfinApiHelper.selectedMixAlbums)
+                        .contains(item))
+                      const Icon(Icons.explore),
+                    FavoriteButton(
+                      item: item,
+                      onlyIfFav: true,
+                      showFavoriteIconOnlyWhenFilterDisabled: showFavoriteIconOnlyWhenFilterDisabled,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
