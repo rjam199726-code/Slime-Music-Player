@@ -58,6 +58,8 @@ class SlimeMiniPlayer extends StatelessWidget {
                     children: [
                       Text(
                         rack ? 'NOW PLAYING' : 'ON THE DECK',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: colors.primary,
                           letterSpacing: 1.5,
