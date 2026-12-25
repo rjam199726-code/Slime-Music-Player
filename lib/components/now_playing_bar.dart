@@ -186,7 +186,8 @@ class NowPlayingBar extends ConsumerWidget {
   }
 
   Widget buildNowPlayingBar(WidgetRef ref, FinampQueueItem currentTrack) {
-    final barRadius = BorderRadius.circular(ref.watch(slimeInterfaceStyleProvider).cornerRadius + 4);
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
+    final barRadius = BorderRadius.circular(interfaceStyle.cornerRadius + 4);
     final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
     final queueService = GetIt.instance<QueueService>();
 
