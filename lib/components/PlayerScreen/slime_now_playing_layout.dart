@@ -39,28 +39,31 @@ class SlimeNowPlayingLayout extends StatelessWidget {
         controls,
         if (actions != null) ...[const SizedBox(height: 8), actions!],
       ];
-      return Center(
-        child: SizedBox(
-          width: contentWidth,
-          child: compact
-              ? SingleChildScrollView(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: content),
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Center(
-                        child: FittedBox(fit: BoxFit.scaleDown, child: cover),
+      return Padding(
+        padding: EdgeInsets.only(bottom: compact ? 16 : 32),
+        child: Center(
+          child: SizedBox(
+            width: contentWidth,
+            child: compact
+                ? SingleChildScrollView(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: content),
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Center(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: cover),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    details,
-                    const SizedBox(height: 12),
-                    controls,
-                    if (actions != null) ...[const SizedBox(height: 8), actions!],
-                  ],
-                ),
+                      const SizedBox(height: 18),
+                      details,
+                      const SizedBox(height: 12),
+                      controls,
+                      if (actions != null) ...[const SizedBox(height: 8), actions!],
+                    ],
+                  ),
+          ),
         ),
       );
     },
