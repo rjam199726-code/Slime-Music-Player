@@ -154,8 +154,7 @@ class SlimePlayerActionButton extends StatelessWidget {
 }
 
 class SlimeNowPlayingHeaderActions extends ConsumerWidget {
-  const SlimeNowPlayingHeaderActions({super.key, required this.controller});
-  final PlayerHideableController controller;
+  const SlimeNowPlayingHeaderActions({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -168,7 +167,7 @@ class SlimeNowPlayingHeaderActions extends ConsumerWidget {
         PlayerButtonsMore(
           item: track.baseItem,
           queueItem: track,
-          showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+          showHiddenPlayerActions: true,
         ),
       ],
     );
