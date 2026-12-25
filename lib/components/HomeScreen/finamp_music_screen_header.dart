@@ -461,7 +461,38 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                               Text(tabType.toLocalisedString(context.l10n), style: textStyle),
                             ],
                           )
-                        : Text(tabType.toLocalisedString(context.l10n), style: textStyle),
+                        : interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                        ? Text(tabType.toLocalisedString(context.l10n), style: textStyle)
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (interfaceStyle == SlimeInterfaceStyle.rackTerminal)
+                                Text(
+                                  (sortedTabs.indexOf(tabType) + 1).toString().padLeft(2, '0'),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: (textStyle?.color ?? activeTabTextColor).withValues(alpha: 0.8),
+                                  ),
+                                )
+                              else
+                                Icon(
+                                  switch (tabType) {
+                                    ContentType.albums => Icons.album_outlined,
+                                    ContentType.genericArtists ||
+                                    ContentType.albumArtists ||
+                                    ContentType.performingArtists => Icons.person_outline,
+                                    ContentType.playlists => Icons.queue_music,
+                                    ContentType.genres => Icons.category_outlined,
+                                    ContentType.tracks => Icons.music_note_outlined,
+                                    _ => Icons.library_music_outlined,
+                                  },
+                                  size: 16,
+                                  color: textStyle?.color ?? activeTabTextColor,
+                                ),
+                              const SizedBox(width: 6),
+                              Text(tabType.toLocalisedString(context.l10n), style: textStyle),
+                            ],
+                          ),
                   ),
                 ),
               );

@@ -12,7 +12,9 @@ import 'package:finamp/components/PlayerScreen/queue_button.dart';
 import 'package:finamp/components/PlayerScreen/queue_list.dart';
 import 'package:finamp/components/PlayerScreen/slime_flow.dart';
 import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
+import 'package:finamp/components/PlayerScreen/slime_now_playing.dart';
 import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/components/PlayerScreen/track_name_content.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/global_snackbar.dart';
@@ -302,7 +304,9 @@ class _PlayerScreenContent extends ConsumerWidget {
                 scrolledUnderElevation: 0.0, // disable tint/shadow when content is scrolled under the app bar
                 centerTitle: true,
                 toolbarHeight: toolbarHeight,
-                title: PlayerScreenAppBarTitle(maxLines: maxToolbarLines),
+                title: interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                    ? PlayerScreenAppBarTitle(maxLines: maxToolbarLines)
+                    : null,
                 leadingWidth: (isDesktop ? 40.0 : 48.0) * appbarActions.length,
                 leading: Row(children: appbarActions),
                 actions: [],
@@ -350,9 +354,15 @@ class _PlayerScreenContent extends ConsumerWidget {
                                 child: Column(
                                   children: [
                                     const Spacer(flex: 4),
-                                    TrackNameContent(controller),
+                                    if (interfaceStyle == SlimeInterfaceStyle.slimeFlow)
+                                      TrackNameContent(controller)
+                                    else
+                                      SlimeNowPlayingDetails(style: interfaceStyle, controller: controller),
                                     const Spacer(flex: 4),
-                                    SlimeInterfaceControlPanel(style: interfaceStyle, child: ControlArea(controller)),
+                                    if (interfaceStyle == SlimeInterfaceStyle.slimeFlow)
+                                      ControlArea(controller)
+                                    else
+                                      SlimeNowPlayingControls(style: interfaceStyle, controller: controller),
                                     if (controller.shouldShow(PlayerHideable.bottomActions)) const Spacer(flex: 10),
                                     if (controller.shouldShow(PlayerHideable.bottomActions))
                                       _buildBottomActions(
@@ -369,6 +379,25 @@ class _PlayerScreenContent extends ConsumerWidget {
                             ],
                           );
                         } else {
+                          if (interfaceStyle != SlimeInterfaceStyle.slimeFlow) {
+                            return SlimeNowPlayingLayout(
+                              style: interfaceStyle,
+                              details: SlimeNowPlayingDetails(style: interfaceStyle, controller: controller),
+                              controls: SlimeNowPlayingControls(style: interfaceStyle, controller: controller),
+                              artwork: PlayerScreenAlbumImage(
+                                inFlowLayout: true,
+                                showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+                              ),
+                              actions: controller.shouldShow(PlayerHideable.bottomActions)
+                                  ? _buildBottomActions(
+                                      context,
+                                      controller,
+                                      isLyricsLoading: isLyricsLoading,
+                                      isLyricsAvailable: isLyricsAvailable,
+                                    )
+                                  : null,
+                            );
+                          }
                           return SlimeFlowPortraitLayout(
                             artworkInset:
                                 constraints.maxWidth *
@@ -379,7 +408,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                               showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
                             ),
                             details: TrackNameContent(controller),
-                            controls: SlimeInterfaceControlPanel(style: interfaceStyle, child: ControlArea(controller)),
+                            controls: ControlArea(controller),
                             actions: controller.shouldShow(PlayerHideable.bottomActions)
                                 ? _buildBottomActions(
                                     context,

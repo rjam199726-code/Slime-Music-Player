@@ -23,11 +23,12 @@ const double queuesHomeSectionHeight = 84;
 /// Card content for items. You probably shouldn't use this widget directly,
 /// use ItemWrapper instead.
 class ItemCard extends ConsumerWidget {
-  const ItemCard({super.key, required this.item, this.onTap, this.forHomeScreen = false});
+  const ItemCard({super.key, required this.item, this.onTap, this.forHomeScreen = false, this.featured = false});
 
   final BaseItemDto item;
   final void Function()? onTap;
   final bool forHomeScreen;
+  final bool featured;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,6 +45,71 @@ class ItemCard extends ConsumerWidget {
     final semanticsLabel = subtitle == null
         ? itemName
         : context.l10n.itemCollectionCardSemanticsLabel(itemName, subtitle);
+
+    if (featured) {
+      final colors = Theme.of(context).colorScheme;
+      return Semantics(
+        button: onTap != null,
+        label: semanticsLabel,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: Material(
+          color: colors.surfaceContainerHigh,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: colors.outlineVariant, width: 2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox.square(
+                      dimension: 112,
+                      child: AlbumImage(
+                        item: item,
+                        borderRadius: BorderRadius.circular(10),
+                        sizePreset: ref.watch(finampSettingsProvider.homeScreenImageSize),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.album_outlined, color: colors.primary, size: 22),
+                        const SizedBox(height: 6),
+                        Text(
+                          itemName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Semantics(
       button: onTap != null,
@@ -245,9 +311,12 @@ class HomeScreenQueueTile extends ConsumerWidget {
 
 /// This might calculate the width base on the device width in the future, or something similar
 (double, double) calculateItemCollectionCardWidth(WidgetRef ref, {bool forHomeScreen = false}) {
-  final target = ref
+  final configuredTarget = ref
       .watch(forHomeScreen ? finampSettingsProvider.homeScreenImageSize : finampSettingsProvider.gridImageSize)
       .toDouble();
+  final target = !forHomeScreen && ref.watch(slimeInterfaceStyleProvider) == SlimeInterfaceStyle.cassetteRoom
+      ? max(170.0, configuredTarget)
+      : configuredTarget;
   final padding = ((target - 30) / 17.0).clamp(1.0, 10.0);
   return (target - padding, padding);
 }

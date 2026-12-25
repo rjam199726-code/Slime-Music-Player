@@ -9,6 +9,8 @@ import 'package:finamp/components/QueueRestoreScreen/queue_restore_tile.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/music_models.dart';
 import 'package:finamp/services/item_by_id_provider.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -289,9 +291,15 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
       );
     }
     final itemPadding = calculateItemCollectionCardWidth(ref).$2;
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
     final useListMode = widget.contentType == null || widget.contentType == ContentType.tracks
         ? true
-        : ref.watch(finampSettingsProvider.perTabContentViewType(widget.contentType!)) != ContentViewType.grid;
+        : switch (interfaceStyle) {
+            SlimeInterfaceStyle.rackTerminal => true,
+            SlimeInterfaceStyle.cassetteRoom => false,
+            SlimeInterfaceStyle.slimeFlow =>
+              ref.watch(finampSettingsProvider.perTabContentViewType(widget.contentType!)) != ContentViewType.grid,
+          };
     var tabContent = useListMode
         ? SafeArea(
             top: false,

@@ -66,7 +66,15 @@ class PlayerButtons extends ConsumerWidget {
           child: _RoundedIconButton(
             width: controller.shouldShow(PlayerHideable.bigPlayButton) ? 62 : 48,
             height: controller.shouldShow(PlayerHideable.bigPlayButton) ? 62 : 48,
-            borderRadius: BorderRadius.circular(controller.shouldShow(PlayerHideable.bigPlayButton) ? 16 : 12),
+            borderRadius: BorderRadius.circular(
+              ref.watch(slimeInterfaceStyleProvider) == SlimeInterfaceStyle.cassetteRoom
+                  ? 100
+                  : ref.watch(slimeInterfaceStyleProvider) == SlimeInterfaceStyle.rackTerminal
+                  ? 6
+                  : controller.shouldShow(PlayerHideable.bigPlayButton)
+                  ? 16
+                  : 12,
+            ),
             onTap: () {
               FeedbackHelper.feedback(FeedbackType.light);
               unawaited(audioHandler.togglePlayback());

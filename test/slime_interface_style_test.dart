@@ -1,10 +1,38 @@
 import 'package:finamp/components/PlayerScreen/slime_interface_surfaces.dart';
+import 'package:finamp/components/PlayerScreen/slime_now_playing_layout.dart';
 import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/theme/slime_interface_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('player styles arrange artwork and details differently', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final style in [SlimeInterfaceStyle.rackTerminal, SlimeInterfaceStyle.cassetteRoom]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SlimeNowPlayingLayout(
+              style: style,
+              artwork: const ColoredBox(key: ValueKey('art'), color: Colors.blue),
+              details: const SizedBox(key: ValueKey('details'), height: 60),
+              controls: const SizedBox(key: ValueKey('controls'), height: 70),
+            ),
+          ),
+        ),
+      );
+      final art = tester.getRect(find.byKey(const ValueKey('art')));
+      final details = tester.getRect(find.byKey(const ValueKey('details')));
+      expect(art.center.dx, closeTo(200, 1));
+      expect(art.width, closeTo(art.height, 1));
+      expect(style == SlimeInterfaceStyle.rackTerminal ? details.top > art.bottom : details.bottom < art.top, isTrue);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   test('stored style IDs round trip and unknown values fall back', () {
     for (final style in SlimeInterfaceStyle.values) {
       expect(SlimeInterfaceStyle.fromStorage(style.id), style);

@@ -22,6 +22,8 @@ import 'package:finamp/screens/music_screen.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/music_screen_provider.dart';
 import 'package:finamp/services/queue_service.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:finamp/services/quick_actions_service.dart';
 import 'package:finamp/utils/platform_helper.dart';
 import 'package:flutter/material.dart';
@@ -78,6 +80,7 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
   Widget build(BuildContext context) {
     super.build(context);
     widget.refresh?.callback = _refresh;
+    final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
     return RefreshIndicator(
       onRefresh: () async => _refresh(),
       child: CustomScrollView(
@@ -93,6 +96,30 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
               // Mandatory padding should be enough to clear scrollbar
               final horizontalPadding = quickActionsHorizontalPadding(usableWidth: usableWidth, maxWidth: maxWidth);
               final configuredQuickActions = ref.watch(finampSettingsProvider.homeScreenConfiguration).actions;
+              if (interfaceStyle == SlimeInterfaceStyle.rackTerminal) {
+                return SliverToBoxAdapter(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.only(left: viewPadding.left + 14, right: viewPadding.right + 14),
+                    child: Row(
+                      children: [
+                        for (final (index, action) in configuredQuickActions.indexed)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: HomeScreenQuickActionButton(
+                              width: 148,
+                              text: action.getTitle(context.l10n),
+                              label: action.action.getDescription(context),
+                              icon: action.action.getIcon(),
+                              onPressed: () async => QuickActionsService.handleAction(action, context),
+                              onSecondaryPressed: () => editQuickAction(context, index),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }
               return SliverPadding(
                 padding: EdgeInsets.only(
                   left: horizontalPadding + viewPadding.left,
@@ -121,7 +148,7 @@ class _HomeScreenContentState extends ConsumerState<HomeScreenContent>
                         text: action.getTitle(context.l10n),
                         label: action.action.getDescription(context),
                         icon: action.action.getIcon(),
-                        vertical: button.vertical,
+                        vertical: interfaceStyle == SlimeInterfaceStyle.cassetteRoom || button.vertical,
                         onPressed: () async => QuickActionsService.handleAction(action, context),
                         onSecondaryPressed: () => editQuickAction(context, index),
                       );
@@ -343,53 +370,129 @@ class HomeScreenSectionContent extends ConsumerWidget {
           ? Center(child: Text(context.l10n.sectionContentsNotDownloaded, maxLines: 1))
           : Center(child: Text(context.l10n.noItemsAvailable, maxLines: 1));
     } else {
-      return SizedBox(
-        height: calculateItemCollectionCardHeight(
-          ref: ref,
-          sectionInfo: sectionInfo,
-          itemType: null,
-          forHomeScreen: true,
-        ),
-        child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-          child: ListView.separated(
-            addAutomaticKeepAlives: true,
-            scrollDirection: Axis.horizontal,
-            itemCount: items.length + 2,
-            itemBuilder: (context, rawIndex) {
-              if (rawIndex == 0) {
-                return SizedBox(width: 6.0); // initial padding, + separator
-              } else if (rawIndex == items.length + 1) {
-                // Add extra right padding if we have hit the end of list and there are no more items available
-                if (items.length < homeScreenSectionItemLimit) {
-                  return SizedBox(width: 40);
-                } else {
-                  return SizedBox(width: 0);
-                }
-              }
-              final index = rawIndex - 1;
-              switch (items[index]) {
-                case FinampPlayableDto item:
-                  return ItemWrapper(
-                    key: ValueKey(item.item.id),
-                    item: item.item,
-                    isGrid: true,
-                    forHomeScreen: true,
-                    interactive: interactive,
-                    source: displayable.source,
-                  );
-                case PlayableQueue queue:
-                  return HomeScreenQueueTile(key: ValueKey(queue.queue.creation), info: queue.queue);
-                case LatestQueues():
-                case PrecalculatedPlayable():
-                case UnavailableHomeSectionPlayable():
-                case MusicScreenPlayable<FinampPlayableDto>():
-                  throw UnsupportedError("Unexpected item ${items[index]} in home screen section");
-              }
-            },
-            separatorBuilder: (context, index) => const SizedBox(width: 8, height: 1),
+      final interfaceStyle = ref.watch(slimeInterfaceStyleProvider);
+      if (interfaceStyle == SlimeInterfaceStyle.rackTerminal) {
+        final visible = items.take(5).toList();
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Column(
+            children: [
+              for (final (index, item) in visible.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 30,
+                        child: Text(
+                          (index + 1).toString().padLeft(2, '0'),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                        ),
+                      ),
+                      Expanded(
+                        child: switch (item) {
+                          FinampPlayableDto playable => ItemWrapper(
+                            key: ValueKey(playable.item.id),
+                            item: playable.item,
+                            interactive: interactive,
+                            source: displayable.source,
+                          ),
+                          PlayableQueue queue => HomeScreenQueueTile(
+                            key: ValueKey(queue.queue.creation),
+                            info: queue.queue,
+                          ),
+                          _ => const SizedBox.shrink(),
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              if (items.length > visible.length)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute<MusicScreen>(builder: (_) => MusicScreen(singleTabConfig: sectionInfo))),
+                    child: Text(context.l10n.showAll),
+                  ),
+                ),
+            ],
           ),
-        ),
+        );
+      }
+      final featured = interfaceStyle == SlimeInterfaceStyle.cassetteRoom && items.first is FinampPlayableDto
+          ? items.first as FinampPlayableDto
+          : null;
+      final firstIndex = featured == null ? 0 : 1;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (featured != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              child: ItemWrapper(
+                key: ValueKey(featured.item.id),
+                item: featured.item,
+                isGrid: true,
+                featured: true,
+                forHomeScreen: true,
+                interactive: interactive,
+                source: displayable.source,
+              ),
+            ),
+          if (firstIndex < items.length)
+            SizedBox(
+              height: calculateItemCollectionCardHeight(
+                ref: ref,
+                sectionInfo: sectionInfo,
+                itemType: null,
+                forHomeScreen: true,
+              ),
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+                child: ListView.separated(
+                  addAutomaticKeepAlives: true,
+                  scrollDirection: Axis.horizontal,
+                  itemCount: items.length - firstIndex + 2,
+                  itemBuilder: (context, rawIndex) {
+                    if (rawIndex == 0) {
+                      return SizedBox(width: 6.0); // initial padding, + separator
+                    } else if (rawIndex == items.length - firstIndex + 1) {
+                      // Add extra right padding if we have hit the end of list and there are no more items available
+                      if (items.length < homeScreenSectionItemLimit) {
+                        return SizedBox(width: 40);
+                      } else {
+                        return SizedBox(width: 0);
+                      }
+                    }
+                    final index = rawIndex - 1 + firstIndex;
+                    switch (items[index]) {
+                      case FinampPlayableDto item:
+                        return ItemWrapper(
+                          key: ValueKey(item.item.id),
+                          item: item.item,
+                          isGrid: true,
+                          forHomeScreen: true,
+                          interactive: interactive,
+                          source: displayable.source,
+                        );
+                      case PlayableQueue queue:
+                        return HomeScreenQueueTile(key: ValueKey(queue.queue.creation), info: queue.queue);
+                      case LatestQueues():
+                      case PrecalculatedPlayable():
+                      case UnavailableHomeSectionPlayable():
+                      case MusicScreenPlayable<FinampPlayableDto>():
+                        throw UnsupportedError("Unexpected item ${items[index]} in home screen section");
+                    }
+                  },
+                  separatorBuilder: (context, index) => const SizedBox(width: 8, height: 1),
+                ),
+              ),
+            ),
+        ],
       );
     }
   }

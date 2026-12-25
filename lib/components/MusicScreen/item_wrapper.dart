@@ -32,6 +32,7 @@ class ItemWrapper extends ConsumerStatefulWidget {
     required this.item,
     this.onTap,
     this.isGrid = false,
+    this.featured = false,
     this.genreFilter,
     this.albumShowsYearAndDurationInstead = false,
     this.adaptiveAdditionalInfoSortBy,
@@ -51,6 +52,9 @@ class ItemWrapper extends ConsumerStatefulWidget {
   /// If specified, use cards instead of list tiles. Use this if you want to use
   /// this widget in a grid view.
   final bool isGrid;
+
+  /// Display a wide, artwork-led feature on the home screen.
+  final bool featured;
 
   /// Apply home screen specific styling, like grid sizing or forcing text to be shown
   final bool forHomeScreen;
@@ -153,7 +157,7 @@ class _ItemCollectionWrapperState extends ConsumerState<ItemWrapper> {
       onLongPressStart: (details) => widget.interactive ? openItemMenu(context: context, item: widget.item) : null,
       onSecondaryTapDown: (details) => widget.interactive ? openItemMenu(context: context, item: widget.item) : null,
       child: widget.isGrid
-          ? ItemCard(item: mutableItem, onTap: onTap, forHomeScreen: widget.forHomeScreen)
+          ? ItemCard(item: mutableItem, onTap: onTap, forHomeScreen: widget.forHomeScreen, featured: widget.featured)
           : ItemCollectionListTile(
               item: mutableItem,
               onTap: onTap,
