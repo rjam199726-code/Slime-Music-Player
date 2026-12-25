@@ -66,19 +66,25 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
   final finampUserHelper = GetIt.instance<FinampUserHelper>();
   final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
 
-  double get _upperToolbarHeight => kToolbarHeight - 12;
+  double get _upperToolbarHeight => kToolbarHeight - 8;
 
   bool get backButtonInsteadOfTabs => singleTabConfig != null;
 
+  static const double _headerSpacing = 5;
+  static const double _tabsHeight = 42;
+  double get _quickActionsHeight => isDesktop ? 34 : 40;
+
   @override
-  Size get preferredSize => Size.fromHeight(
-    _upperToolbarHeight +
-        ((Platform.isLinux || Platform.isWindows || Platform.isMacOS) ? 12.0 : 0) +
-        (backButtonInsteadOfTabs || bottomNavigation ? 0 : 42) +
-        // We cannot make this reactive ourselves because it is the surrounding scaffold that needs to rebuild, not
-        // the appbar.  So the music screen must watch this setting itself to keep the sizing correct.
-        (FinampSettingsHelper.finampSettings.showQuickActionsBanner ? (isDesktop ? 44.0 : 50.0) : 0),
-  ); // Standard height
+  Size get preferredSize {
+    final showTabs = !backButtonInsteadOfTabs && !bottomNavigation;
+    final showQuickActions = FinampSettingsHelper.finampSettings.showQuickActionsBanner;
+    return Size.fromHeight(
+      _upperToolbarHeight +
+          (isDesktop ? 12 : 0) +
+          (showTabs ? _tabsHeight + _headerSpacing : 0) +
+          (showQuickActions ? _quickActionsHeight + _headerSpacing : 0),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
