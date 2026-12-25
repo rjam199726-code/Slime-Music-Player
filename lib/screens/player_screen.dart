@@ -310,7 +310,7 @@ class _PlayerScreenContent extends ConsumerWidget {
                 leading: Row(children: appbarActions),
                 actions: [
                   if (interfaceStyle != SlimeInterfaceStyle.slimeFlow)
-                    SlimeNowPlayingHeaderActions(controller: controller),
+                    const SlimeNowPlayingHeaderActions(),
                 ],
                 titleSpacing: 0.0,
               ),
