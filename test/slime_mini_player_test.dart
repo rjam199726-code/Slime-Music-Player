@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:finamp/components/slime_mini_player.dart';
 import 'package:finamp/theme/slime_interface_style.dart';
 import 'package:flutter/material.dart';
