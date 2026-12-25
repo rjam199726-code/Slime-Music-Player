@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import 'package:finamp/components/slime_library_navigation.dart';
 import 'dart:io';
 
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
@@ -36,6 +38,7 @@ import '../../screens/artist_screen.dart';
 import '../../screens/genre_screen.dart';
 
 class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWidget {
+  final bool bottomNavigation;
   final List<ContentType> sortedTabs;
   final TabController? tabController;
   final VoidCallback? onSearch;
@@ -48,6 +51,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
 
   FinampMusicScreenHeader({
     super.key,
+    this.bottomNavigation = false,
     required this.sortedTabs,
     required this.tabController,
     required this.textEditingController,
@@ -70,7 +74,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
   Size get preferredSize => Size.fromHeight(
     _upperToolbarHeight +
         ((Platform.isLinux || Platform.isWindows || Platform.isMacOS) ? 12.0 : 0) +
-        (backButtonInsteadOfTabs ? 0 : 42) +
+        (backButtonInsteadOfTabs || bottomNavigation ? 0 : 42) +
         // We cannot make this reactive ourselves because it is the surrounding scaffold that needs to rebuild, not
         // the appbar.  So the music screen must watch this setting itself to keep the sizing correct.
         (FinampSettingsHelper.finampSettings.showQuickActionsBanner ? (isDesktop ? 44.0 : 50.0) : 0),
@@ -377,36 +381,39 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
               ),
             ),
           ),
-        if (!backButtonInsteadOfTabs)
-          TabBar(
-            controller: tabController,
-            indicator: BoxDecoration(
-              borderRadius: BorderRadius.circular(interfaceStyle.cornerRadius),
-              color: activeTabBackgroundColor,
-            ),
-            indicatorPadding: EdgeInsets.zero,
-            splashBorderRadius: BorderRadius.circular(interfaceStyle.cornerRadius),
-            labelColor: activeTabTextColor,
-            // unselectedLabelColor: Colors.red, //!!! the label color is specified below, along with the font
-            labelPadding: EdgeInsets.symmetric(horizontal: 4.0),
-            dividerHeight: 0.0,
-            dividerColor: Colors.transparent,
-            padding: EdgeInsets.only(top: 4.0, bottom: 0.0, left: 10.0, right: 6.0),
-            tabs: sortedTabs.map((tabType) {
-              final textStyle = tabController?.index == sortedTabs.indexOf(tabType)
-                  ? null
-                  : TextTheme.of(context).bodyMedium!.copyWith(color: inactiveTabTextColor);
-              return Tab(
-                height: 32.0,
-                child: GestureDetector(
-                  onLongPress: () {
-                    Navigator.pushNamed(context, TabsSettingsScreen.routeName);
-                  },
-                  onSecondaryTap: () {
-                    Navigator.pushNamed(context, TabsSettingsScreen.routeName);
-                  },
-                  child: Container(
-                    /*decoration: ShapeDecoration(
+        if (!backButtonInsteadOfTabs && !bottomNavigation)
+          if (interfaceStyle == SlimeInterfaceStyle.rackTerminal)
+            SlimeRackNavigation(tabs: sortedTabs, controller: tabController!)
+          else
+            TabBar(
+              controller: tabController,
+              indicator: BoxDecoration(
+                borderRadius: BorderRadius.circular(interfaceStyle.cornerRadius),
+                color: activeTabBackgroundColor,
+              ),
+              indicatorPadding: EdgeInsets.zero,
+              splashBorderRadius: BorderRadius.circular(interfaceStyle.cornerRadius),
+              labelColor: activeTabTextColor,
+              // unselectedLabelColor: Colors.red, //!!! the label color is specified below, along with the font
+              labelPadding: EdgeInsets.symmetric(horizontal: 4.0),
+              dividerHeight: 0.0,
+              dividerColor: Colors.transparent,
+              padding: EdgeInsets.only(top: 4.0, bottom: 0.0, left: 10.0, right: 6.0),
+              tabs: sortedTabs.map((tabType) {
+                final textStyle = tabController?.index == sortedTabs.indexOf(tabType)
+                    ? null
+                    : TextTheme.of(context).bodyMedium!.copyWith(color: inactiveTabTextColor);
+                return Tab(
+                  height: 32.0,
+                  child: GestureDetector(
+                    onLongPress: () {
+                      Navigator.pushNamed(context, TabsSettingsScreen.routeName);
+                    },
+                    onSecondaryTap: () {
+                      Navigator.pushNamed(context, TabsSettingsScreen.routeName);
+                    },
+                    child: Container(
+                      /*decoration: ShapeDecoration(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8.0),
                           side: BorderSide(
@@ -418,88 +425,89 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                           ),
                         ),
                       ),*/
-                    padding: tabType == ContentType.home
-                        ? EdgeInsets.only(left: 4, right: 8, top: 3, bottom: 3)
-                        : EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    constraints: const BoxConstraints(minWidth: 50),
-                    alignment: Alignment.center,
-                    child: tabType == ContentType.home
-                        ? Row(
-                            spacing: 4.0,
-                            children: [
-                              Consumer(
-                                builder: (context, ref, _) {
-                                  if (ref.watch(finampSettingsProvider.isOffline)) return SizedBox.shrink();
-                                  final userInfo = ref.watch(UserInfoProviders.currentUserInfoProvider);
-                                  if (userInfo.value != null && userInfo.value!.jellyfinUser?.primaryImageTag != null) {
-                                    return Padding(
-                                      padding: const EdgeInsets.all(1.5),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(9999),
-                                        child: Image.network(
-                                          GetIt.instance<JellyfinApiHelper>()
-                                              .getUserImageUrl(
-                                                baseUrl: Uri.parse(finampUserHelper.currentUser!.baseURL),
-                                                user: userInfo.value!.jellyfinUser!,
-                                              )
-                                              .toString(),
-                                          fit: BoxFit.fitHeight,
+                      padding: tabType == ContentType.home
+                          ? EdgeInsets.only(left: 4, right: 8, top: 3, bottom: 3)
+                          : EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      constraints: const BoxConstraints(minWidth: 50),
+                      alignment: Alignment.center,
+                      child: tabType == ContentType.home
+                          ? Row(
+                              spacing: 4.0,
+                              children: [
+                                Consumer(
+                                  builder: (context, ref, _) {
+                                    if (ref.watch(finampSettingsProvider.isOffline)) return SizedBox.shrink();
+                                    final userInfo = ref.watch(UserInfoProviders.currentUserInfoProvider);
+                                    if (userInfo.value != null &&
+                                        userInfo.value!.jellyfinUser?.primaryImageTag != null) {
+                                      return Padding(
+                                        padding: const EdgeInsets.all(1.5),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(9999),
+                                          child: Image.network(
+                                            GetIt.instance<JellyfinApiHelper>()
+                                                .getUserImageUrl(
+                                                  baseUrl: Uri.parse(finampUserHelper.currentUser!.baseURL),
+                                                  user: userInfo.value!.jellyfinUser!,
+                                                )
+                                                .toString(),
+                                            fit: BoxFit.fitHeight,
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  }
-                                  if (userInfo.value == null && userInfo.isLoading) {
-                                    return SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: activeTabTextColor),
-                                    );
-                                  }
-                                  return SizedBox.shrink();
-                                },
-                              ),
-                              Text(tabType.toLocalisedString(context.l10n), style: textStyle),
-                            ],
-                          )
-                        : interfaceStyle == SlimeInterfaceStyle.slimeFlow
-                        ? Text(tabType.toLocalisedString(context.l10n), style: textStyle)
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (interfaceStyle == SlimeInterfaceStyle.rackTerminal)
-                                Text(
-                                  (sortedTabs.indexOf(tabType) + 1).toString().padLeft(2, '0'),
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: (textStyle?.color ?? activeTabTextColor).withValues(alpha: 0.8),
-                                  ),
-                                )
-                              else
-                                Icon(
-                                  switch (tabType) {
-                                    ContentType.albums => Icons.album_outlined,
-                                    ContentType.genericArtists ||
-                                    ContentType.albumArtists ||
-                                    ContentType.performingArtists => Icons.person_outline,
-                                    ContentType.playlists => Icons.queue_music,
-                                    ContentType.genres => Icons.category_outlined,
-                                    ContentType.tracks => Icons.music_note_outlined,
-                                    _ => Icons.library_music_outlined,
+                                      );
+                                    }
+                                    if (userInfo.value == null && userInfo.isLoading) {
+                                      return SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: activeTabTextColor),
+                                      );
+                                    }
+                                    return SizedBox.shrink();
                                   },
-                                  size: 16,
-                                  color: textStyle?.color ?? activeTabTextColor,
                                 ),
-                              const SizedBox(width: 6),
-                              Text(tabType.toLocalisedString(context.l10n), style: textStyle),
-                            ],
-                          ),
+                                Text(tabType.toLocalisedString(context.l10n), style: textStyle),
+                              ],
+                            )
+                          : interfaceStyle == SlimeInterfaceStyle.slimeFlow
+                          ? Text(tabType.toLocalisedString(context.l10n), style: textStyle)
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (interfaceStyle == SlimeInterfaceStyle.rackTerminal)
+                                  Text(
+                                    (sortedTabs.indexOf(tabType) + 1).toString().padLeft(2, '0'),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: (textStyle?.color ?? activeTabTextColor).withValues(alpha: 0.8),
+                                    ),
+                                  )
+                                else
+                                  Icon(
+                                    switch (tabType) {
+                                      ContentType.albums => Icons.album_outlined,
+                                      ContentType.genericArtists ||
+                                      ContentType.albumArtists ||
+                                      ContentType.performingArtists => Icons.person_outline,
+                                      ContentType.playlists => Icons.queue_music,
+                                      ContentType.genres => Icons.category_outlined,
+                                      ContentType.tracks => Icons.music_note_outlined,
+                                      _ => Icons.library_music_outlined,
+                                    },
+                                    size: 16,
+                                    color: textStyle?.color ?? activeTabTextColor,
+                                  ),
+                                const SizedBox(width: 6),
+                                Text(tabType.toLocalisedString(context.l10n), style: textStyle),
+                              ],
+                            ),
+                    ),
                   ),
-                ),
-              );
-            }).toList(),
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-          ),
+                );
+              }).toList(),
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+            ),
       ],
     );
   }

@@ -1,5 +1,9 @@
 import 'dart:io';
 
+import 'package:finamp/components/slime_library_navigation.dart';
+import 'package:finamp/services/slime_interface_style_provider.dart';
+import 'package:finamp/theme/slime_interface_style.dart';
+
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart';
 import 'package:finamp/components/HomeScreen/home_screen_content.dart';
 import 'package:finamp/components/MusicScreen/artist_type_selection_row.dart';
@@ -223,6 +227,9 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
 
     refreshMap[sortedTabs.elementAt(_tabController!.index)] = MusicRefreshCallback();
 
+    final cassetteNavigation =
+        widget.showHeader && ref.watch(slimeInterfaceStyleProvider) == SlimeInterfaceStyle.cassetteRoom;
+
     // If this setting changes, the appbar will change its preferred height, so we need to rebuild the scaffold.
     ref.watch(finampSettingsProvider.showQuickActionsBanner);
 
@@ -236,6 +243,7 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
       child: Scaffold(
         extendBody: true,
         appBar: FinampMusicScreenHeader(
+          bottomNavigation: cassetteNavigation,
           singleTabConfig: widget.singleTabConfig,
           sortedTabs: sortedTabs.toList(),
           tabController: _tabController,
@@ -260,7 +268,15 @@ class _MusicScreenState extends ConsumerState<MusicScreen> with TickerProviderSt
           textEditingController: textEditingController,
           isSearching: isSearching,
         ),
-        bottomNavigationBar: NowPlayingBar(),
+        bottomNavigationBar: cassetteNavigation && sortedTabs.isNotEmpty
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MediaQuery.removePadding(context: context, removeBottom: true, child: const NowPlayingBar()),
+                  SlimeCassetteNavigation(tabs: sortedTabs.toList(), controller: _tabController!),
+                ],
+              )
+            : const NowPlayingBar(),
         drawerEnableOpenDragGesture: widget.showHeader,
         drawer: widget.showHeader ? const MusicScreenDrawer() : null,
         floatingActionButton: Padding(

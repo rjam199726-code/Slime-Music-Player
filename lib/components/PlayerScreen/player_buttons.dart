@@ -23,7 +23,9 @@ import '../../services/media_state_stream.dart';
 import '../../services/music_player_background_task.dart';
 
 class PlayerButtons extends ConsumerWidget {
-  const PlayerButtons(this.controller, {super.key});
+  const PlayerButtons(this.controller, {super.key, this.presentation});
+
+  final SlimeInterfaceStyle? presentation;
 
   final PlayerHideableController controller;
 
@@ -64,6 +66,7 @@ class PlayerButtons extends ConsumerWidget {
           container: true,
           excludeSemantics: true,
           child: _RoundedIconButton(
+            presentation: presentation,
             width: controller.shouldShow(PlayerHideable.bigPlayButton) ? 62 : 48,
             height: controller.shouldShow(PlayerHideable.bigPlayButton) ? 62 : 48,
             borderRadius: BorderRadius.circular(
@@ -160,8 +163,10 @@ class _RoundedIconButton extends ConsumerWidget {
     this.width = 48,
     this.height = 48,
     this.onTap,
+    this.presentation,
   });
 
+  final SlimeInterfaceStyle? presentation;
   final Widget icon;
   final String? label;
   final String? tooltip;
@@ -197,7 +202,25 @@ class _RoundedIconButton extends ConsumerWidget {
     final actualBorderRadius =
         borderRadius ?? BorderRadius.circular(style == SlimeInterfaceStyle.slimeFlow ? height : style.cornerRadius + 4);
     final actualIcon = icon is Icon ? _addDropShadow(icon as Icon, context) : icon;
-    final button = SlimeFlowPlaySurface(size: width, borderRadius: actualBorderRadius, onTap: onTap, child: actualIcon);
+    final colors = Theme.of(context).colorScheme;
+    final button = presentation == SlimeInterfaceStyle.rackTerminal || presentation == SlimeInterfaceStyle.cassetteRoom
+        ? Material(
+            color: colors.primary,
+            borderRadius: actualBorderRadius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: colors.onPrimary),
+                  child: Center(child: icon),
+                ),
+              ),
+            ),
+          )
+        : SlimeFlowPlaySurface(size: width, borderRadius: actualBorderRadius, onTap: onTap, child: actualIcon);
 
     return Semantics(
       excludeSemantics: true,

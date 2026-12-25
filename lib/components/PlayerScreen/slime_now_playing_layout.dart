@@ -25,7 +25,7 @@ class SlimeNowPlayingLayout extends StatelessWidget {
     builder: (context, constraints) {
       final rack = style == SlimeInterfaceStyle.rackTerminal;
       final compact = constraints.maxHeight < 520 || MediaQuery.textScalerOf(context).scale(14) > 21;
-      final horizontal = rack ? 24.0 : 32.0;
+      final horizontal = constraints.maxWidth < 340 ? 12.0 : (rack ? 24.0 : 32.0);
       final contentWidth = math.min(480.0, math.max(0.0, constraints.maxWidth - horizontal * 2));
       final cover = SizedBox.square(
         dimension: math.min(contentWidth * (rack ? 0.90 : 0.94), compact ? 300.0 : 400.0),
@@ -69,3 +69,4 @@ class SlimeNowPlayingLayout extends StatelessWidget {
     },
   );
 }
+

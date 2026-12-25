@@ -309,7 +309,10 @@ class _PlayerScreenContent extends ConsumerWidget {
                     : null,
                 leadingWidth: (isDesktop ? 40.0 : 48.0) * appbarActions.length,
                 leading: Row(children: appbarActions),
-                actions: [],
+                actions: [
+                  if (interfaceStyle != SlimeInterfaceStyle.slimeFlow)
+                    SlimeNowPlayingHeaderActions(controller: controller),
+                ],
                 titleSpacing: 0.0,
               ),
               // Required for sleep timer input
@@ -479,6 +482,55 @@ class _PlayerScreenContent extends ConsumerWidget {
       } else {
         return TablerIcons.microphone_2;
       }
+    }
+
+    if (interfaceStyle != SlimeInterfaceStyle.slimeFlow) {
+      final l10n = AppLocalizations.of(context)!;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: SlimePlayerActionButton(
+                style: interfaceStyle,
+                icon: TablerIcons.device_speaker,
+                label: l10n.outputMenuButtonTitle,
+                onPressed: () => showOutputMenu(context: context),
+                onLongPress: () => GetIt.instance<MusicPlayerBackgroundTask>().openBluetoothSettings(),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Consumer(
+                builder: (context, ref, _) => SlimePlayerActionButton(
+                  style: interfaceStyle,
+                  icon: TablerIcons.playlist,
+                  label: l10n.queue,
+                  onPressed: () => showQueueBottomSheet(context, ref),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: SlimePlayerActionButton(
+                style: interfaceStyle,
+                icon: getLyricsIcon(),
+                label: l10n.lyricsScreenButtonTitle,
+                muted: !isLyricsAvailable,
+                onPressed: () {
+                  Navigator.of(context).push(
+                    _buildSlideRouteTransition(
+                      playerScreen,
+                      const LyricsScreen(),
+                      routeSettings: const RouteSettings(name: LyricsScreen.routeName),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
     Widget frame(Widget child) {

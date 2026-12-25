@@ -35,12 +35,6 @@ class SlimeNowPlayingDetails extends ConsumerWidget {
       textAlign: TextAlign.center,
       style: text.bodyLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
-    final favorite = FavoriteButton(item: track.baseItem, inPlayer: true);
-    final menu = PlayerButtonsMore(
-      item: track.baseItem,
-      queueItem: track,
-      showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
-    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -65,7 +59,6 @@ class SlimeNowPlayingDetails extends ConsumerWidget {
           )
         else
           artist,
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [favorite, menu]),
       ],
     );
   }
@@ -84,13 +77,15 @@ class SlimeNowPlayingControls extends StatelessWidget {
     final transport = IconButtonTheme(
       data: IconButtonThemeData(
         style: IconButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rack ? 4 : 18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rack ? 4 : 24)),
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.all(8),
           side: BorderSide(color: colors.outlineVariant),
           backgroundColor: colors.surfaceContainerLow,
           foregroundColor: colors.onSurface,
         ),
       ),
-      child: PlayerButtons(controller),
+      child: PlayerButtons(controller, presentation: style),
     );
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
@@ -100,5 +95,82 @@ class SlimeNowPlayingControls extends StatelessWidget {
       ],
     );
     return controls;
+  }
+}
+
+/// A compact, labeled action for the two player styles.
+class SlimePlayerActionButton extends StatelessWidget {
+  const SlimePlayerActionButton({
+    super.key,
+    required this.style,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.onLongPress,
+    this.muted = false,
+  });
+
+  final SlimeInterfaceStyle style;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final VoidCallback? onLongPress;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final rack = style == SlimeInterfaceStyle.rackTerminal;
+    final color = muted ? colors.onSurfaceVariant : colors.onSurface;
+    return OutlinedButton(
+      onPressed: onPressed,
+      onLongPress: onLongPress,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: color,
+        backgroundColor: colors.surfaceContainerLow,
+        side: BorderSide(color: colors.outlineVariant),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rack ? 4 : 24)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        minimumSize: const Size(0, 44),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontFamily: rack ? 'monospace' : null),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SlimeNowPlayingHeaderActions extends ConsumerWidget {
+  const SlimeNowPlayingHeaderActions({super.key, required this.controller});
+  final PlayerHideableController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(QueueService.queueProvider)?.currentTrack;
+    if (track == null) return const SizedBox.shrink();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FavoriteButton(item: track.baseItem, inPlayer: true),
+        PlayerButtonsMore(
+          item: track.baseItem,
+          queueItem: track,
+          showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+        ),
+      ],
+    );
   }
 }
