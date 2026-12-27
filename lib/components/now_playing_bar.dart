@@ -578,13 +578,15 @@ class NowPlayingBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final queueService = GetIt.instance<QueueService>();
 
-    return Hero(
-      tag: "nowplaying",
-      createRectTween: (from, to) => RectTween(begin: from, end: from),
-      child: PlayerScreenTheme(
-        // The now playing bar must be enclosed in a SafeArea at all times so that the enclosing scaffold properly adds
-        // bottom padding, even if the now playing bar itself is empty.
-        child: SafeArea(
+    // SafeArea stays outside the Hero. The home screen removes the bottom inset
+    // and other screens keep it, so including it would squeeze the bar in flight.
+    // It must stay in the tree even when the bar is empty, so that the enclosing
+    // Scaffold adds bottom padding.
+    return SafeArea(
+      child: Hero(
+        tag: "nowplaying",
+        createRectTween: (from, to) => RectTween(begin: from, end: from),
+        child: PlayerScreenTheme(
           // use consumer to obtain ref of correct (player screen theme) ProviderContainer
           child: Consumer(
             builder: (context, ref, child) {
