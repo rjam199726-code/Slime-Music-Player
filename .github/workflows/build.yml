@@ -46,6 +46,23 @@ jobs:
       - name: Test mini-player layouts
         run: flutter test --no-pub test/slime_mini_player_test.dart
 
+      - name: Set up signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No signing secret, so this APK cannot update an installed one"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+          cat > android/key.properties <<EOF
+          debugKeystoreFile=$RUNNER_TEMP/debug.keystore
+          debugKeystorePassword=$KEYSTORE_PASSWORD
+          debugKeyAlias=slime
+          debugKeyPassword=$KEYSTORE_PASSWORD
+          EOF
+
       - name: Build debug APK
         run: flutter build apk --debug --no-pub
 
