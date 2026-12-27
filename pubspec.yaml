@@ -288,7 +288,7 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/slime/glacier_bit_icon.png"
   adaptive_icon_foreground: "assets/slime/glacier_bit_foreground.png"
-  adaptive_icon_background: "#101525"
+  adaptive_icon_background: "#2a1220"
   adaptive_icon_monochrome: "assets/slime/glacier_bit_monochrome.png"
   adaptive_icon_foreground_inset: 0
   remove_alpha_ios: true
